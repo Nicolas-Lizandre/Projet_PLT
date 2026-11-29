@@ -3,6 +3,9 @@
 //
 
 #include "state/AssetsPath.h"
+
+#include <iostream>
+#include <stdexcept>
 using namespace state;
 
 
@@ -82,9 +85,14 @@ std::string AssetsPath::getPieceAssetPath(int playing_player_ID)
     {
         case 0:
             return "../assets/Player0_GREEN_PIECE.png";
-
         case 1:
             return "../assets/Player1_RED_PIECE.png";
+        case 2:
+            return "../assets/Player2_YELLOW_PIECE.png";
+        case 3:
+            return "../assets/Player3_BLUE_PIECE.png";
+        default:
+            throw std::invalid_argument("Invalid player ID");
 
     }
 }

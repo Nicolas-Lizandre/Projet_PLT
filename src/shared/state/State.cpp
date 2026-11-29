@@ -9,7 +9,8 @@
 
 #include "Player.h"
 #include "easyAI.h"
-#include"heuristicAI.h"
+#include "heuristicAI.h"
+
 state::State::State(std::mutex & mutex): mutex(mutex), board{}, players{} {
     players[0] = std::make_unique<easyAI>(0,0);
     players[1] = std::make_unique<heuristicAI>(6,6);
@@ -172,7 +173,7 @@ void state::State::advanceTurn () {
 
 void state::State::dealTreasures() {
     //Répartition initiale des trésors
-    std::array<state::Treasure, 24> treasures{};
+    std::array<state::Treasure,24>  treasures{}; //TOTAL_AMOUNT_OF_TREASURES
     for (int k = 0; k < static_cast<int>(treasures.size()); ++k) {
         treasures[k] = static_cast<state::Treasure>(k + 1);
     }
@@ -180,11 +181,12 @@ void state::State::dealTreasures() {
     std::mt19937 generator(std::random_device{}());
     shuffle(treasures.begin(), treasures.end(), generator);
 
-    int treasures_per_player = 24/players.size();
+    int treasures_per_player = TOTAL_AMOUNT_OF_TREASURES/players.size();
     std::cout<< "treasures_per_player : "<< treasures_per_player<<std::endl;
     for (int p = 0; p < players.size(); ++p) {
         std::array<state::Treasure,12> objectives{}; //static_cast<int>(24/players.size()) makes the calculus done in compilation
         std::copy_n(treasures.begin() + p * treasures_per_player, treasures_per_player, objectives.begin());
+        //Il faut modifier tous les std::array<Treasure, 12> en std::vector<Treasure>
         players[p]->setTreasureList(objectives);
     }
 }

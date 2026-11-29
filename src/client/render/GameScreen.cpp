@@ -20,7 +20,8 @@ using namespace render;
 
 #define PLAYGROUND_POSITION sf::Vector2f(125, 125)
 #define PLATE_SIZE 50
-#define TREASURES_TO_FIND_AT_2_PLAYERS 12
+#define MAX_PLAYERS 4
+
 inline const std::array<sf::Vector2f, 12> respective_graybox_position{
     //ligne du haut
     sf::Vector2f(175.f, 50.f),
@@ -86,8 +87,9 @@ GameScreen::GameScreen (sf::RenderWindow & window, state::State & gamecore, List
 void GameScreen::handleEvents (sf::Event & event) {
     //State Based events (chances are here is not the good place)
     for (auto &player : gamecore.getPlayers()) {
-        if(player->getTreasureIndex() == TREASURES_TO_FIND_AT_2_PLAYERS &&
-            player->getStarting_position() == player->getPosition()) {
+        if(player->getTreasureIndex() == static_cast<int>(state::State::TOTAL_AMOUNT_OF_TREASURES/gamecore.getPlayers().size())
+            && player->getStarting_position() == player->getPosition()) {
+            //to recall : the 24 treasures are dealt for each player for the same amount
             demand_screen_change = VICTORYSCREEN;
         }
     }
@@ -209,16 +211,25 @@ void GameScreen::drawablesUpdate() {
         //To indicate which is the current player
         if(gamecore.getPlayingPlayerID() == i) {
             //Current player text WITH corresponding piece coloration
-            switch (gamecore.getPlayingPlayerID()) {
-                case(0) : addCompleteText(sf::Text(ArialFont::font, std::string("Player" + std::to_string(i)), 30),
-                    sf::Color::Green,{575.f, 80.f},false); break;
-                case(1) : addCompleteText(sf::Text(ArialFont::font, std::string("Player" + std::to_string(i)), 30),
-                    sf::Color(255, 0, 255, 255),{575.f, 80.f},false); break; //Violet because Red on Red is not Visible
-                //case default : turn_text.setFillColor(sf::Color::White); break;
+            switch (gamecore.getPlayingPlayerID()){
+                case 0:
+                    addCompleteText(sf::Text(ArialFont::font, "Player" + std::to_string(i), 30),
+                        sf::Color::Green, {575.f, 80.f},false);  break;
+                case 1:
+                    addCompleteText(sf::Text(ArialFont::font, "Player" + std::to_string(i), 30),
+                        sf::Color(255, 0, 255, 255),{575.f, 80.f},false); break;
+                    //Violet because Red on Red is not visible
+                case 2:
+                    addCompleteText(sf::Text(ArialFont::font, "Player" + std::to_string(i), 30),
+                        sf::Color::Yellow,{575.f, 80.f},false); break;
+                case 3:
+                    addCompleteText(sf::Text(ArialFont::font, "Player" + std::to_string(i), 30),
+                        sf::Color::Blue,{575.f, 80.f},false); break;
             }
 
             //Number of Treasures to find
-            addCompleteText(sf::Text(ArialFont::font, std::to_string(TREASURES_TO_FIND_AT_2_PLAYERS - gamecore.getPlayers()[i]->getTreasureIndex()), 50),
+            //std::cout << "hello" << state::State::TOTAL_AMOUNT_OF_TREASURES/gamecore.getPlayers().size() - gamecore.getPlayers()[i]->getTreasureIndex() << std::endl;
+            addCompleteText(sf::Text(ArialFont::font, std::to_string(static_cast<int>(state::State::TOTAL_AMOUNT_OF_TREASURES/gamecore.getPlayers().size() - gamecore.getPlayers()[i]->getTreasureIndex())), 50),
                 sf::Color::White, {700.f, 425.f}, false);
 
             //Treasure to obtain
