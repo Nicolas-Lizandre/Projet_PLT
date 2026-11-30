@@ -97,7 +97,7 @@ void GameModeScreen::handleEvents (sf::Event & event) {
                 for (EntityQUERIED e : toogle_list){
                     if (e != NONE){++found;}
                 }
-                if (found == 2){ // ">=" will prevent impossible Game with 1 or 0 entity
+                if (found >= 2){ // ">=" will prevent impossible Game with 1 or 0 entity
                     list_commands.add(std::make_unique<setEntitiesCOMMAND>(gamecore,toogle_list));
                     demand_screen_change = GAMESCREEN;
                 }

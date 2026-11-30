@@ -45,7 +45,8 @@ std::array<int, 2> state::heuristicAI::chooseInsert(State &state) {
                 continue;
             }
             auto &tempplayers = tempstate.getPlayers();
-            auto playerposition = tempplayers[1]->getPosition();  //only works with 2 players and the AI is the second player
+
+            auto playerposition = tempplayers[1]->getPosition();  //only works with 2 players and the AI is the second player <- Part that fails !!
             vector<array<int, 2>> reachable =tempboard.searchPath(playerposition[0], playerposition[1]);
             for (array<int, 2> pos : reachable) {
                 distance = abs(pos[0]-target[0])+abs(pos[1]-target[1]);

@@ -201,7 +201,7 @@ void GameScreen::drawablesUpdate() {
      * That's why gamecore.getPlayingPiecePlayerID() == i enables us to identify which player it's the turn !!!
      * And that's why static_cast<state::Piece>(i) get us the good Piece !
      */
-    std::array<std::shared_ptr<state::Entity>, 2> &players = gamecore.getPlayers(); //To make the code simpler
+    std::vector<std::shared_ptr<state::Entity>> &players = gamecore.getPlayers(); //To make the code simpler
     for(int i = 0; i < players.size(); i++) {
         //Piece Sprite
         addCompleteSprite(state::AssetsPath::getPieceAssetPath(i),

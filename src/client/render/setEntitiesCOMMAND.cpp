@@ -27,16 +27,19 @@ gamecore(gamecore), demand_entity_list(demand_entity_list) {
 
 //HARD AI not implemented !!!!!!!!!!!!
 void setEntitiesCOMMAND::exec () {
+    //This is added for making Terminal and Mine version compatible
+    gamecore.getPlayers().clear(); //Dois être std::vector
+
     //Cannot FAIL
     int given_placement = 0; //In case a NONE that would break
     for(int i = 0; i < demand_entity_list.size(); i++) {
         switch(demand_entity_list[i]) {
-            case HUMAN : gamecore.getPlayers().at(given_placement) =
-                std::make_unique<state::Player>(initial_positions[given_placement][0],initial_positions[given_placement][1]); break;
-            case EASY_AI : gamecore.getPlayers().at(given_placement) =
-                std::make_unique<state::easyAI>(initial_positions[given_placement][0],initial_positions[given_placement][1]); break;
-            case HEURISTIC_AI : gamecore.getPlayers().at(given_placement) =
-                std::make_unique<state::heuristicAI>(initial_positions[given_placement][0],initial_positions[given_placement][1]); break;
+            case HUMAN : gamecore.getPlayers().push_back(
+                std::make_unique<state::Player>(initial_positions[given_placement][0],initial_positions[given_placement][1])); break;
+            case EASY_AI : gamecore.getPlayers().push_back(
+                std::make_unique<state::easyAI>(initial_positions[given_placement][0],initial_positions[given_placement][1])); break;
+            case HEURISTIC_AI : gamecore.getPlayers().push_back(
+                std::make_unique<state::heuristicAI>(initial_positions[given_placement][0],initial_positions[given_placement][1])); break;
             case HARD_AI : /*gamecore.getPlayers().at(given_placement) =
                 std::make_unique<state::hardAI>(initial_positions[given_placement][0],initial_positions[given_placement][1]);*/ break;
             //To cancel given_placement
