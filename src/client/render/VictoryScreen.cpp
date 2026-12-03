@@ -59,8 +59,8 @@ VictoryScreen::VictoryScreen(sf::RenderWindow & window, state::State & gamecore)
 void VictoryScreen::handleEvents(sf::Event &event) {
     if (const auto* mousePressed = event.getIf<sf::Event::MouseButtonPressed>()) {
         if (mousePressed->button == sf::Mouse::Button::Left)  {
-            sf::Vector2i mousePos = sf::Mouse::getPosition(window); //à remplacer par screen.askMousePosition ! Le Screen est l'Owner du window !
-
+            //sf::Vector2i mousePos = sf::Mouse::getPosition(window); //à remplacer par screen.askMousePosition ! Le Screen est l'Owner du window !
+            sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window)); //Pour faire correspondre la position de la souris à la position du sprite (même en agrandissant la fenêtre)
             /*if (button.getGlobalBounds().contains(
                     (float)mousePos.x,
                     (float)mousePos.y))
