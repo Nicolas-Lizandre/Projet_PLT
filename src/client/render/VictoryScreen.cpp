@@ -13,8 +13,6 @@
 
 using namespace render;
 
-#define TREASURES_TO_FIND_AT_2_PLAYERS 12
-
 
 VictoryScreen::VictoryScreen(sf::RenderWindow & window, state::State & gamecore) : ScreenState(window), gamecore(gamecore) {
     std::cout << "Created VictoryScreen" << std::endl;
@@ -33,16 +31,21 @@ VictoryScreen::VictoryScreen(sf::RenderWindow & window, state::State & gamecore)
     //Winner Displaying
     int winner_player_id=-1;
     for(int i = 0; i < gamecore.getPlayers().size(); i++) {
-        if(gamecore.getPlayers()[i]->getTreasureIndex() == TREASURES_TO_FIND_AT_2_PLAYERS) {
-            std::cout << "Winner : " << gamecore.getPlayers()[i]->getTreasureIndex() << std::endl;
+        if(gamecore.getPlayers()[i]->getTreasureIndex() ==
+            static_cast<int>(state::State::TOTAL_AMOUNT_OF_TREASURES/gamecore.getPlayers().size())) {
+            // the 24 treasures are dealt for each player for the same amount
             winner_player_id = i;
         }
     }
     switch (winner_player_id) {
-        case(0) : addCompleteText(sf::Text(ArialFont::font, std::string("Joueur0"), 100),
-            sf::Color::Green, {225.f, 100.f}, true); break;
-        case(1) : addCompleteText(sf::Text(ArialFont::font, std::string("Joueur1"), 100),
-            sf::Color(255, 0, 255, 255), {225.f, 100.f}, true); break;
+        case(0): addCompleteText(sf::Text(ArialFont::font, std::string("Joueur0"), 100),
+                sf::Color::Green, {225.f, 100.f}, true); break;
+        case(1): addCompleteText(sf::Text(ArialFont::font, std::string("Joueur1"), 100),
+                sf::Color(255, 0, 255, 255), {225.f, 100.f}, true); break;
+        case(2): addCompleteText(sf::Text(ArialFont::font, "Joueur2", 100),
+                sf::Color::Yellow,{225.f, 100.f},true); break;
+        case(3): addCompleteText(sf::Text(ArialFont::font, "Joueur3", 100),
+                sf::Color::Blue,{225.f, 100.f},true); break;
     }
     //Others
     addCompleteText(sf::Text(ArialFont::font, std::string("est vainqueur !"), 100),
