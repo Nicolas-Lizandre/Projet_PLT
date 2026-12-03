@@ -95,7 +95,7 @@ find_package(Threads REQUIRED)
 message(STATUS "PThreads library found: ${Threads_FOUND}")
 
 # Add BOOST lib
-find_package(Boost 1.74...1.999 REQUIRED COMPONENTS graph unit_test_framework)
+find_package(Boost 1.74...1.999 REQUIRED COMPONENTS graph unit_test_framework json)
 message(STATUS "Boost libraries: ${Boost_LIBRARIES}")
 message(STATUS "Boost include directory: ${Boost_INCLUDE_DIRS}")
 
