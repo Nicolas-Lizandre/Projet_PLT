@@ -842,6 +842,13 @@ struct stdlib_includes
     int random;
     int sfmlGraphics;
     int jsoncpp;
+
+    //Added for HTTP BOOST
+    int http_status;
+    int http_verb;
+    int boost;
+    int optional;
+    int boost_json;
 };
 
 void print_include_stdlib(struct stdlib_includes *si, char *name)
@@ -907,6 +914,12 @@ void print_include_stdlib(struct stdlib_includes *si, char *name)
 
         /* JSONCPP */
         INCLUDE_STD_HEADER(jsoncpp, "Json::", "json/json.h")
+        INCLUDE_STD_HEADER(boost_json, "boost::json", "boost/json.hpp")
+
+        /*HTTP BOOST*/
+        INCLUDE_STD_HEADER(http_status, "boost::beast::http::status", "boost/beast/http/status.hpp")
+        INCLUDE_STD_HEADER(http_verb, "boost::beast::http::verb", "boost/beast/http/verb.hpp")
+        
 
     }
 }
