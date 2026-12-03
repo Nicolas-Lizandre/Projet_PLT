@@ -65,22 +65,22 @@
   <dia:layer name="Arrière-plan" visible="true" active="true">
     <dia:object type="UML - LargePackage" version="0" id="O0">
       <dia:attribute name="obj_pos">
-        <dia:point val="-41.35,-16.1051"/>
+        <dia:point val="-40.45,-19.5517"/>
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="-41.4,-17.1551;81.9992,59.7014"/>
+        <dia:rectangle val="-40.5,-20.6017;82.8992,60.5514"/>
       </dia:attribute>
       <dia:attribute name="meta">
         <dia:composite type="dict"/>
       </dia:attribute>
       <dia:attribute name="elem_corner">
-        <dia:point val="-41.35,-16.1051"/>
+        <dia:point val="-40.45,-19.5517"/>
       </dia:attribute>
       <dia:attribute name="elem_width">
         <dia:real val="123.29920645928841"/>
       </dia:attribute>
       <dia:attribute name="elem_height">
-        <dia:real val="75.756531081195163"/>
+        <dia:real val="80.053121570435849"/>
       </dia:attribute>
       <dia:attribute name="line_width">
         <dia:real val="0.10000000149011612"/>
@@ -1539,7 +1539,7 @@
         <dia:real val="28.605"/>
       </dia:attribute>
       <dia:attribute name="elem_height">
-        <dia:real val="16.200000000000003"/>
+        <dia:real val="17"/>
       </dia:attribute>
       <dia:attribute name="name">
         <dia:string>#State#</dia:string>
@@ -1680,7 +1680,7 @@
             <dia:string>#players#</dia:string>
           </dia:attribute>
           <dia:attribute name="type">
-            <dia:string>#std::array&lt;std::shared_ptr&lt;Entity&gt;, 2&gt;#</dia:string>
+            <dia:string>#std::vector&lt;std::shared_ptr&lt;Entity&gt;&gt;#</dia:string>
           </dia:attribute>
           <dia:attribute name="value">
             <dia:string>##</dia:string>
@@ -1736,6 +1736,29 @@
           </dia:attribute>
           <dia:attribute name="visibility">
             <dia:enum val="1"/>
+          </dia:attribute>
+          <dia:attribute name="abstract">
+            <dia:boolean val="false"/>
+          </dia:attribute>
+          <dia:attribute name="class_scope">
+            <dia:boolean val="false"/>
+          </dia:attribute>
+        </dia:composite>
+        <dia:composite type="umlattribute">
+          <dia:attribute name="name">
+            <dia:string>#TOTAL_AMOUNT_OF_TREASURES#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="type">
+            <dia:string>#static constexpr int#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="value">
+            <dia:string>#24#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="comment">
+            <dia:string>##</dia:string>
+          </dia:attribute>
+          <dia:attribute name="visibility">
+            <dia:enum val="0"/>
           </dia:attribute>
           <dia:attribute name="abstract">
             <dia:boolean val="false"/>
@@ -1914,7 +1937,7 @@
             <dia:string>##</dia:string>
           </dia:attribute>
           <dia:attribute name="type">
-            <dia:string>#std::array&lt;std::shared_ptr&lt;Entity&gt;, 2&gt;&amp;#</dia:string>
+            <dia:string>#std::vector&lt;std::shared_ptr&lt;Entity&gt;&gt;&amp;#</dia:string>
           </dia:attribute>
           <dia:attribute name="visibility">
             <dia:enum val="0"/>
@@ -2252,6 +2275,36 @@
           </dia:attribute>
           <dia:attribute name="parameters"/>
         </dia:composite>
+        <dia:composite type="umloperation">
+          <dia:attribute name="name">
+            <dia:string>#dealTreasures#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="stereotype">
+            <dia:string>##</dia:string>
+          </dia:attribute>
+          <dia:attribute name="type">
+            <dia:string>#void#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="visibility">
+            <dia:enum val="0"/>
+          </dia:attribute>
+          <dia:attribute name="comment">
+            <dia:string>##</dia:string>
+          </dia:attribute>
+          <dia:attribute name="abstract">
+            <dia:boolean val="false"/>
+          </dia:attribute>
+          <dia:attribute name="inheritance_type">
+            <dia:enum val="2"/>
+          </dia:attribute>
+          <dia:attribute name="query">
+            <dia:boolean val="false"/>
+          </dia:attribute>
+          <dia:attribute name="class_scope">
+            <dia:boolean val="false"/>
+          </dia:attribute>
+          <dia:attribute name="parameters"/>
+        </dia:composite>
       </dia:attribute>
       <dia:attribute name="template">
         <dia:boolean val="false"/>
@@ -2269,10 +2322,10 @@
         <dia:point val="-19.7678,23.8602"/>
       </dia:attribute>
       <dia:attribute name="elem_width">
-        <dia:real val="20.905000000000001"/>
+        <dia:real val="24.369999999999997"/>
       </dia:attribute>
       <dia:attribute name="elem_height">
-        <dia:real val="16.200000000000003"/>
+        <dia:real val="15.400000000000002"/>
       </dia:attribute>
       <dia:attribute name="name">
         <dia:string>#Entity#</dia:string>
@@ -2413,7 +2466,7 @@
             <dia:string>#treasure_list#</dia:string>
           </dia:attribute>
           <dia:attribute name="type">
-            <dia:string>#std::array&lt;Treasure, 12&gt;#</dia:string>
+            <dia:string>#std::vector&lt;Treasure&gt;#</dia:string>
           </dia:attribute>
           <dia:attribute name="value">
             <dia:string>#{}#</dia:string>
@@ -2615,7 +2668,7 @@
                 <dia:string>#treasures#</dia:string>
               </dia:attribute>
               <dia:attribute name="type">
-                <dia:string>#const std::array&lt;Treasure, 12&gt;&amp;#</dia:string>
+                <dia:string>#const std::vector&lt;Treasure&gt;&amp;#</dia:string>
               </dia:attribute>
               <dia:attribute name="value">
                 <dia:string>##</dia:string>
@@ -5167,7 +5220,7 @@
         <dia:boolean val="true"/>
       </dia:attribute>
       <dia:connections>
-        <dia:connection handle="0" to="O3" connection="19"/>
+        <dia:connection handle="0" to="O3" connection="21"/>
         <dia:connection handle="1" to="O2" connection="16"/>
       </dia:connections>
       <dia:childnode parent="O0"/>
@@ -5734,8 +5787,6 @@
         <dia:point val="51.4627,15.0199"/>
       </dia:attribute>
       <dia:attribute name="orth_orient">
-        <dia:enum val="1"/>
-        <dia:enum val="0"/>
         <dia:enum val="1"/>
         <dia:enum val="0"/>
         <dia:enum val="1"/>

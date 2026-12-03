@@ -10,6 +10,8 @@
 #include <algorithm>
 #include <random>
 #include <SFML/Window/Touch.hpp>
+#include <state/heuristicAI.h>
+
 #include "state/Player.h"
 #include "state/easyAI.h"
 
@@ -21,15 +23,23 @@ client::Game::Game() : state(state::State(mutex)) {
 }
 
 void client::Game::run() {
+
     int PlayerTurn = 0;
     Board &board = state.getBoard();
     board.shuffle();
-    std::array<std::shared_ptr<Entity>, 2> players = state.getPlayers();
+    state.getPlayers().clear();
+    state.getPlayers().push_back(std::make_unique<easyAI>(0,0)); //Player0
+    state.getPlayers().push_back(std::make_unique<heuristicAI>(6,6)); //Player1
+
+    std::vector<std::shared_ptr<Entity>> & players = state.getPlayers();
+
     string s;
     std::array<int, 2> mov;
 
+    state.dealTreasures(); //Does what's below
+/*
     // Deal the twenty-four objectives between the two players
-    array<Treasure, 24> treasures{};
+    array<Treasure, State::TOTAL_AMOUNT_OF_TREASURES> treasures{};
     for (int k = 0; k < static_cast<int>(treasures.size()); ++k) {
         treasures[k] = static_cast<Treasure>(k + 1);
     }
@@ -38,12 +48,13 @@ void client::Game::run() {
     shuffle(treasures.begin(), treasures.end(), generator);
 
     for (int p = 0; p < static_cast<int>(players.size()); ++p) {
-        array<Treasure, 12> objectives{};
+        vector<Treasure> objectives(12);
         copy_n(treasures.begin() + p * 12, 12, objectives.begin());
         players[p]->setTreasureList(objectives);
     }
+    */
 
-    const array<array<int, 2>, 2> startingPositions = {
+    const vector<array<int,2>> startingPositions = {
         players[0]->getPosition(),
         players[1]->getPosition()
     };
@@ -64,10 +75,10 @@ void client::Game::run() {
 
     // Collect the current player positions
     auto getPositions = [&players]() {
-        vector<array<int, 2>> positions;
+        vector<array<int,2>> positions;
 
         for (auto &player : players) {
-            positions.push_back(player->getPosition());
+            positions.push_back(player->getPosition()); //corr getPosition
         }
 
         return positions;
@@ -130,7 +141,7 @@ void client::Game::run() {
         }
 
         // Read the position after the insertion
-        std::array<int, 2> position =
+        std::array<int,2> position =
             players[PlayerTurn]->getPosition();
 
         vector<array<int, 2>> atteignables =

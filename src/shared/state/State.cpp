@@ -2,10 +2,15 @@
 // Created by tompi on 08/10/2026.
 //
 #include "State.h"
+
+#include <algorithm>
 #include <iostream>
+#include <random>
+
 #include "Player.h"
 #include "easyAI.h"
-#include"heuristicAI.h"
+#include "heuristicAI.h"
+
 state::State::State(std::mutex & mutex): mutex(mutex), board{}, players{} {
     players[0] = std::make_unique<Player>(0,0);
     players[1] = std::make_unique<heuristicAI>(6,6);
@@ -16,7 +21,7 @@ state::Board& state::State::getBoard(){
     return board;
 }
 
-std::array<std::shared_ptr<state::Entity>, 2>& state::State::getPlayers()  {
+std::vector<std::shared_ptr<state::Entity>>& state::State::getPlayers()  {
     return players;
 }
 
@@ -87,9 +92,9 @@ bool state::State::obtainTreasure(int playerIndex) {
 
 
 state::State::State(State& other)
-    : mutex(other.mutex), board(other.board)
+    : mutex(other.mutex), board(other.board), players(other.players)
 {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < players.size(); i++) {
         if (other.players[i]) {
             players[i] = other.players[i]->clone();
         }
@@ -121,10 +126,7 @@ void state::State::advanceTurn () {
         }
 
         if (phase == MOVE) {
-            switch (currentPlayer) {
-                case(0) : currentPlayer = 1; break;
-                case(1) : currentPlayer = 0; break;
-            }
+            currentPlayer = static_cast<int>((currentPlayer + 1) % players.size());
             phase = INSERT_PIECE;
             //return; <- If the next turn is for CPUs it will be done immediatly
         }
@@ -150,27 +152,37 @@ void state::State::advanceTurn () {
         obtainTreasure(currentPlayer);
         std::cout<<"IA Treasures INDEX: "<< players[currentPlayer]->getTreasureIndex() <<std::endl;
 
-        if(players[currentPlayer]->getTreasureIndex() == 12 &&
+        if(players[currentPlayer]->getTreasureIndex() == TOTAL_AMOUNT_OF_TREASURES/players.size() &&
             players[currentPlayer]->getStarting_position() == players[currentPlayer]->getPosition()) {
             return; //Avoid 2 consecutives CPU to play despite the first one being the winner
         }
         //Needed : CPU does 2 turns at once
-        switch (currentPlayer) {
-            case(0) : currentPlayer = 1; break;
-            case(1) : currentPlayer = 0; break;
-        }
-        if (typeid(*players[currentPlayer%2])!=typeid(Player)){//if next player is CPU
+        currentPlayer = static_cast<int>((currentPlayer + 1) % players.size());
+
+        if (typeid(*players[currentPlayer])!=typeid(Player)){//if next player is CPU
             return advanceTurn();
         }
     }
 
-
-
 }
-/*
-void state::State::initPlayingPiece (){
-    playing_piece = GREEN_PIECE;
+
+void state::State::dealTreasures() {
+    //Répartition initiale des trésors
+    std::array<state::Treasure,TOTAL_AMOUNT_OF_TREASURES>  treasures{}; //TOTAL_AMOUNT_OF_TREASURES
+    for (int k = 0; k < static_cast<int>(treasures.size()); ++k) {
+        treasures[k] = static_cast<state::Treasure>(k + 1);
+    }
+
+    std::mt19937 generator(std::random_device{}());
+    shuffle(treasures.begin(), treasures.end(), generator);
+
+    int treasures_per_player = TOTAL_AMOUNT_OF_TREASURES/players.size();
+    std::cout<< "treasures_per_player : "<< treasures_per_player<<std::endl;
+    for (int p = 0; p < players.size(); ++p) {
+        std::vector<state::Treasure> objectives(treasures_per_player); //static_cast<int>(24/players.size()) makes the calculus done in compilation
+        std::copy_n(treasures.begin() + p * treasures_per_player, treasures_per_player, objectives.begin());
+        //Il faut modifier tous les std::array<Treasure, 12> en std::vector<Treasure>
+        players[p]->setTreasureList(objectives); //Problème dedans !!!!!!!!!!!!!!!!!!!!
+    }
 }
-void state::State::initPlayingPhase () {
-    playing_phase = INSERT_PIECE;
-}*/
+

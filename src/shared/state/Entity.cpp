@@ -32,7 +32,7 @@ int state::Entity::getTreasureIndex () {
     return treasure_index;
 }
 
-void state::Entity::setTreasureList(const std::array<state::Treasure, 12>& treasures)
+void state::Entity::setTreasureList(const std::vector<state::Treasure> & treasures)
 {
     treasure_list = treasures;
     treasure_index = 0;
