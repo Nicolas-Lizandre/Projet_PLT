@@ -5,46 +5,51 @@
 
 #include "Player.h"
 #include "State.h"
+using namespace state;
 
-void state::Entity::move(int i, int j) {
+void Entity::move(int i, int j) {
     position[0]=i;
     position[1]=j;
 }
 
-const std::array<int, 2> &state::Entity::getStarting_position() const {
+const std::array<int, 2> &Entity::getStarting_position() const {
     return starting_position;
 }
 
 
-std::array<int, 2>  state::Entity::getPosition () {
+std::array<int, 2> Entity::getPosition () {
     return position;
 }
 
-state::Treasure state::Entity::getCurrentTreasure() const {
+Treasure Entity::getCurrentTreasure() const {
     if (treasure_index >= static_cast<int>(treasure_list.size())) {
-        return Treasure::NONE;
+        return NONE;
     }
 
     return treasure_list[treasure_index];
 }
 
-int state::Entity::getTreasureIndex () {
+int Entity::getTreasureIndex () {
     return treasure_index;
 }
 
-void state::Entity::setTreasureList(const std::vector<Treasure> & treasures)
+std::vector<Treasure> Entity::getTreasureList() {
+    return treasure_list;
+}
+
+void Entity::setTreasureList(const std::vector<Treasure> & treasures)
 {
     treasure_list = treasures;
     treasure_index = 0;
 }
 
-void state::Entity::advanceTreasure() {
+void Entity::advanceTreasure() {
     if (treasure_index < static_cast<int>(treasure_list.size())) {
         ++treasure_index;
     }
 }
 
-state::Entity::Entity(int i, int j) {
+Entity::Entity(int i, int j) {
     position[0]=i;
     position[1]=j;
     starting_position[0]=i;
@@ -52,12 +57,12 @@ state::Entity::Entity(int i, int j) {
 }
 
 //To Modify - WIP
-std::array<int,2> state::Entity::chooseMovement (std::vector<std::array<int,2>> reachable, State & state) {
+std::array<int,2> Entity::chooseMovement (std::vector<std::array<int,2>> reachable, State & state) {
     return {0,0};
 }
-std::array<int,2> state::Entity::chooseInsert (State & state) {
+std::array<int,2> Entity::chooseInsert (State & state) {
     return {0,0};
 }
-std::unique_ptr<state::Entity> state::Entity::clone () {
+std::unique_ptr<Entity> Entity::clone () {
     return std::make_unique<Player>(0,0);
 }
