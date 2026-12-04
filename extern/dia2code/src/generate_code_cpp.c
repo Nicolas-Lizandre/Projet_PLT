@@ -919,7 +919,7 @@ void print_include_stdlib(struct stdlib_includes *si, char *name)
         /*HTTP BOOST*/
         INCLUDE_STD_HEADER(http_status, "boost::beast::http::status", "boost/beast/http/status.hpp")
         INCLUDE_STD_HEADER(http_verb, "boost::beast::http::verb", "boost/beast/http/verb.hpp")
-        
+        INCLUDE_STD_HEADER(optional, "std::optional", "optional")
 
     }
 }
