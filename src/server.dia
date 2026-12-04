@@ -512,13 +512,13 @@
     </dia:object>
     <dia:object type="UML - Class" version="0" id="O3">
       <dia:attribute name="obj_pos">
-        <dia:point val="33.945,8.395"/>
+        <dia:point val="34.995,4.195"/>
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="33.895,8.345;63.8575,15.745"/>
+        <dia:rectangle val="34.945,4.145;64.9075,11.545"/>
       </dia:attribute>
       <dia:attribute name="elem_corner">
-        <dia:point val="33.945,8.395"/>
+        <dia:point val="34.995,4.195"/>
       </dia:attribute>
       <dia:attribute name="elem_width">
         <dia:real val="29.862500000000001"/>
@@ -2109,17 +2109,17 @@
     </dia:object>
     <dia:object type="UML - Generalization" version="1" id="O8">
       <dia:attribute name="obj_pos">
-        <dia:point val="48.8763,15.695"/>
+        <dia:point val="49.9262,11.495"/>
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="48.0263,15.645;65.7262,22.445"/>
+        <dia:rectangle val="49.0762,11.445;65.7262,22.445"/>
       </dia:attribute>
       <dia:attribute name="meta">
         <dia:composite type="dict"/>
       </dia:attribute>
       <dia:attribute name="orth_points">
-        <dia:point val="48.8763,15.695"/>
-        <dia:point val="48.8763,19.045"/>
+        <dia:point val="49.9262,11.495"/>
+        <dia:point val="49.9262,19.045"/>
         <dia:point val="65.6762,19.045"/>
         <dia:point val="65.6762,22.395"/>
       </dia:attribute>
@@ -2162,7 +2162,7 @@
         <dia:point val="66.8916,17.0117"/>
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="48.8263,11.245;67.6416,17.8517"/>
+        <dia:rectangle val="49.8762,7.045;67.6416,17.8517"/>
       </dia:attribute>
       <dia:attribute name="meta">
         <dia:composite type="dict"/>
@@ -2170,8 +2170,8 @@
       <dia:attribute name="orth_points">
         <dia:point val="66.8916,17.0117"/>
         <dia:point val="55.359,17.0117"/>
-        <dia:point val="55.359,12.045"/>
-        <dia:point val="48.8762,12.045"/>
+        <dia:point val="55.359,7.845"/>
+        <dia:point val="49.9262,7.845"/>
       </dia:attribute>
       <dia:attribute name="orth_orient">
         <dia:enum val="0"/>
@@ -2206,10 +2206,10 @@
         <dia:boolean val="false"/>
       </dia:attribute>
       <dia:attribute name="role_b">
-        <dia:string>#services_#</dia:string>
+        <dia:string>##</dia:string>
       </dia:attribute>
       <dia:attribute name="multipicity_b">
-        <dia:string>#*#</dia:string>
+        <dia:string>##</dia:string>
       </dia:attribute>
       <dia:attribute name="visibility_b">
         <dia:enum val="3"/>
@@ -2242,7 +2242,7 @@
         <dia:point val="77.1738,8.295"/>
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="77.1238,8.245;83.3109,14.4617"/>
+        <dia:rectangle val="77.1238,8.245;80.4784,15.2117"/>
       </dia:attribute>
       <dia:attribute name="meta">
         <dia:composite type="dict"/>
@@ -2286,10 +2286,10 @@
         <dia:boolean val="false"/>
       </dia:attribute>
       <dia:attribute name="role_b">
-        <dia:string>#manager_#</dia:string>
+        <dia:string>##</dia:string>
       </dia:attribute>
       <dia:attribute name="multipicity_b">
-        <dia:string>#1#</dia:string>
+        <dia:string>##</dia:string>
       </dia:attribute>
       <dia:attribute name="visibility_b">
         <dia:enum val="3"/>
@@ -2319,17 +2319,17 @@
     </dia:object>
     <dia:object type="UML - Dependency" version="1" id="O11">
       <dia:attribute name="obj_pos">
-        <dia:point val="33.945,9.045"/>
+        <dia:point val="34.995,4.845"/>
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="30.7387,8.785;33.995,10.495"/>
+        <dia:rectangle val="30.7387,4.795;35.045,10.495"/>
       </dia:attribute>
       <dia:attribute name="meta">
         <dia:composite type="dict"/>
       </dia:attribute>
       <dia:attribute name="orth_points">
-        <dia:point val="33.945,9.045"/>
-        <dia:point val="30.7887,9.045"/>
+        <dia:point val="34.995,4.845"/>
+        <dia:point val="30.7887,4.845"/>
         <dia:point val="30.7887,10.045"/>
         <dia:point val="31.5575,10.045"/>
       </dia:attribute>
