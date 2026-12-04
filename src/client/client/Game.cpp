@@ -17,7 +17,7 @@
 using namespace std;
 using namespace state;
 
-client::Game::Game() : state(state::State(mutex)) {
+client::Game::Game() : state(State(mutex)) {
 }
 
 void client::Game::run() {
@@ -26,8 +26,8 @@ void client::Game::run() {
     Board &board = state.getBoard();
     board.shuffle();
     state.getPlayers().clear();
-    state.getPlayers().push_back(std::make_unique<hardAI>(0,0)); //Player0
-    state.getPlayers().push_back(std::make_unique<heuristicAI>(6,6)); //Player1
+    state.getPlayers().push_back(std::make_unique<heuristicAI>(0,0)); //Player0
+    state.getPlayers().push_back(std::make_unique<hardAI>(6,6)); //Player1
 
     std::vector<std::shared_ptr<Entity>> & players = state.getPlayers();
 
@@ -141,6 +141,7 @@ void client::Game::run() {
 
         PlayerTurn = (PlayerTurn + 1) % 2;
         state.setCurrentPlayer(PlayerTurn);
+        printf("tour numero %d",state.getCurrentPlayer());
         cout << endl;
     }
 }

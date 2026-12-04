@@ -92,7 +92,7 @@ bool State::obtainTreasure(int playerIndex) {
 
 
 State::State(State& other)
-    : mutex(other.mutex), board(other.board), players(other.players)
+    : mutex(other.mutex), board(other.board), players(other.players),currentPlayer(other.currentPlayer)
 {
     for (int i = 0; i < players.size(); i++) {
         if (other.players[i]) {
