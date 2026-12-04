@@ -32,7 +32,7 @@ int state::Entity::getTreasureIndex () {
     return treasure_index;
 }
 
-void state::Entity::setTreasureList(const std::vector<state::Treasure> & treasures)
+void state::Entity::setTreasureList(const std::vector<Treasure> & treasures)
 {
     treasure_list = treasures;
     treasure_index = 0;
@@ -52,12 +52,12 @@ state::Entity::Entity(int i, int j) {
 }
 
 //To Modify - WIP
-std::array<int,2> state::Entity::chooseMovement (std::vector<std::array<int,2>> reachable, state::State & state) {
+std::array<int,2> state::Entity::chooseMovement (std::vector<std::array<int,2>> reachable, State & state) {
     return {0,0};
 }
-std::array<int,2> state::Entity::chooseInsert (state::State & state) {
+std::array<int,2> state::Entity::chooseInsert (State & state) {
     return {0,0};
 }
 std::unique_ptr<state::Entity> state::Entity::clone () {
-    return std::make_unique<state::Player>(0,0);
+    return std::make_unique<Player>(0,0);
 }

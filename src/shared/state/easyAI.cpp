@@ -47,13 +47,11 @@ std::array<int, 2> state::easyAI::chooseMovement(std::vector<std::array<int, 2> 
     const auto &playground = std::move(board.getPlayground());
 
     std::cout << "playground.size()" << std::endl;
-    if (treasure_index >= treasure_list.size()){
-        return reachable.front();
-    } //Else the AI would read treasure_index == 6 !!!
-
-    for (std::array<int, 2> reach : reachable) {
-        if (playground[reach[0]][reach[1]]->hasTreasure(treasure_list[treasure_index]) ) {
-            return reach;
+    if (treasure_index <= treasure_list.size()){
+        for (std::array<int, 2> reach : reachable) {
+            if (playground[reach[0]][reach[1]]->hasTreasure(treasure_list[treasure_index]) ) {
+                return reach;
+            }
         }
     }
 

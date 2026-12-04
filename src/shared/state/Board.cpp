@@ -21,12 +21,12 @@
 
 using namespace state;
 
-state::Board::Board(): playground{}, masterplate{} {
+Board::Board(): playground{}, masterplate{} {
     this->shuffle();
 }
 
 
-bool state::Board::verifyInsertValidity(int i, int j) {
+bool Board::verifyInsertValidity(int i, int j) {
      int legal_inserts[12][2] = {
         {0, 1}, {0, 3}, {0, 5},
         {6, 1}, {6, 3}, {6, 5},
@@ -42,7 +42,7 @@ bool state::Board::verifyInsertValidity(int i, int j) {
     return false;
 }
 
-bool state::Board::insertPlate(int i, int j) {
+bool Board::insertPlate(int i, int j) {
     if (verifyInsertValidity(i,j)) {
         auto tempPlate = std::move(masterplate);
         switch (i) {
@@ -84,20 +84,16 @@ bool state::Board::insertPlate(int i, int j) {
     return false;
 }
 
-
-void state::Board::turnMasterplate(){
+void Board::turnMasterplate(){
     masterplate->turnPlate();
 }
-
-
-
 
 
 void Board::displayMasterplate() {
     masterplate->display();
 }
 
-void state::Board::display(
+void Board::display(
     const std::vector<std::array<int, 2>>& reachable,
     const std::vector<std::array<int, 2>>& playerPositions, Treasure expected) {
         const char* reset = "\033[0m";
@@ -123,7 +119,7 @@ void state::Board::display(
                 std::find(reachable.begin(), reachable.end(), position) !=
                 reachable.end();
             const bool isObjective =
-                expected != Treasure::NONE && plate &&
+                expected != NONE && plate &&
                 plate->hasTreasure(expected);
             const char* color = isObjective ? treasureColor :
                 (isReachable ? reachableColor : reset);
@@ -156,37 +152,8 @@ void state::Board::display(
     std::cout << reachableColor << " Case atteignable " << reset << '\n';
 }
 
-/*void state::Board::createPlayground() {
-    for (auto& row : playground) {
-        for (auto& plate : row) {
-            plate = std::make_unique<state::L>();
-            plate->setTreasure(Treasure::NONE);
-        }
-    }
-    masterplate = std::make_unique<state::T>();
-    masterplate->setTreasure(Treasure::NONE);
 
-    std::vector<std::array<int, 2>> treasurePositions;
-    for (int i = 0; i < 7; ++i) {
-        for (int j = 0; j < 7; ++j) {
-            const bool isCorner =
-                (i == 0 || i == 6) && (j == 0 || j == 6);
-            if (!isCorner) {
-                treasurePositions.push_back({i, j});
-            }
-        }
-    }
-
-    std::mt19937 generator(std::random_device{}());
-    std::shuffle(treasurePositions.begin(), treasurePositions.end(), generator);
-    for (int id = 1; id <= static_cast<int>(Treasure::GEM); ++id) {
-        const auto& position = treasurePositions[id - 1];
-        playground[position[0]][position[1]]->setTreasure(
-            static_cast<Treasure>(id));
-    }
-}*/
-
-std::vector<std::array<int, 2>> state::Board::searchPath(int i, int j){
+std::vector<std::array<int, 2>> Board::searchPath(int i, int j){
     std::vector<std::array<int, 2>> reachable;
 
     if (i < 0 || i >= 7 || j < 0 || j >= 7) return reachable;
@@ -236,7 +203,7 @@ std::vector<std::array<int, 2>> state::Board::searchPath(int i, int j){
     return reachable;
 }
 
-bool state::Board::hasTreasureAt(int i, int j, Treasure expected) const{
+bool Board::hasTreasureAt(int i, int j, Treasure expected) const{
     if (i < 0 || i >= 7 || j < 0 || j >= 7 || !playground[i][j]) {
         return false;
     }
@@ -281,7 +248,7 @@ static std::unique_ptr<Plate> fromJson(const Json::Value& SavedPlate) {
     return plate;
 }
 
-void state::Board::save(std::string name) {
+void Board::save(std::string name) {
     if (name.empty()) {
         name = defaultFilename();
     }
@@ -307,7 +274,7 @@ void state::Board::save(std::string name) {
     file << root.toStyledString();
 }
 
-void state::Board::load(std::string path) {
+void Board::load(std::string path) {
     // Implementation for loading the board from a file
     std::ifstream file(path);
     if (!file.is_open()) {
@@ -338,7 +305,7 @@ void state::Board::load(std::string path) {
     }
 }
 
-void state::Board::shuffle() {
+void Board::shuffle() {
     int num_I = 13;
     int num_T = 6;
     int num_L = 15;
@@ -352,23 +319,23 @@ void state::Board::shuffle() {
     int rotation = 0;
 
     // Corners
-    playground.at(0).at(0) = std::make_unique<state::L>();
+    playground.at(0).at(0) = std::make_unique<L>();
     playground.at(0).at(0)->turnPlate();
 
-    playground.at(0).at(6) = std::make_unique<state::L>();
+    playground.at(0).at(6) = std::make_unique<L>();
     playground.at(0).at(6)->turnPlate();
     playground.at(0).at(6)->turnPlate();
 
-    playground.at(6).at(0) = std::make_unique<state::L>();
+    playground.at(6).at(0) = std::make_unique<L>();
 
-    playground.at(6).at(6) = std::make_unique<state::L>();
+    playground.at(6).at(6) = std::make_unique<L>();
     for (int k = 0; k < 3; ++k) {
         playground.at(6).at(6)->turnPlate();
     }
     // Top, bottom edges
     for (auto j : { 2, 4}) {
-        playground.at(0).at(j) = std::make_unique<state::T>();
-        playground.at(6).at(j) = std::make_unique<state::T>();
+        playground.at(0).at(j) = std::make_unique<T>();
+        playground.at(6).at(j) = std::make_unique<T>();
         for(int k = 0; k < 2; ++k) {
             playground.at(6).at(j)->turnPlate();
         }
@@ -376,23 +343,23 @@ void state::Board::shuffle() {
 
     // Left and right edges
     for (auto i : {2, 4}) {
-        playground.at(i).at(0) = std::make_unique<state::T>();
+        playground.at(i).at(0) = std::make_unique<T>();
         for(int k = 0; k < 3; ++k) {
             playground.at(i).at(0)->turnPlate();
         }
-        playground.at(i).at(6) = std::make_unique<state::T>();
+        playground.at(i).at(6) = std::make_unique<T>();
         playground.at(i).at(6)->turnPlate();
     }
 
     //Center
-    playground.at(2).at(4) = std::make_unique<state::T>();
-    playground.at(4).at(4) = std::make_unique<state::T>();
+    playground.at(2).at(4) = std::make_unique<T>();
+    playground.at(4).at(4) = std::make_unique<T>();
     playground.at(4).at(4)->turnPlate();
-    playground.at(4).at(2) = std::make_unique<state::T>();
+    playground.at(4).at(2) = std::make_unique<T>();
     for(int k = 0; k < 2; ++k) {
         playground.at(4).at(2)->turnPlate();
     }
-    playground.at(2).at(2) = std::make_unique<state::T>();
+    playground.at(2).at(2) = std::make_unique<T>();
     for(int k = 0; k < 3; ++k) {
         playground.at(2).at(2)->turnPlate();
     }
