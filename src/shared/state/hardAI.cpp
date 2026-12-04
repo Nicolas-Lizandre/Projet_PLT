@@ -4,11 +4,13 @@
 
 #include "hardAI.h"
 
+#include <algorithm>
 #include <iostream>
 #include <ostream>
 #include <random>
 
 using namespace std;
+
 
 state::hardAI::hardAI(int i, int j): Entity(i,j) {
     position[0]=i;
@@ -16,73 +18,127 @@ state::hardAI::hardAI(int i, int j): Entity(i,j) {
     starting_position[0]=i;
     starting_position[1]=j;
 }
-std::array<int, 2> state::hardAI::chooseInsert(State &state) {
-    int minDistance = 1000;
-    int distance;
-    int rotation;
-    array<int, 2> insert;
-    vector<std::array<int, 2>> legal_inserts = {
+
+
+double state::hardAI::evaluateNode(State &state) {
+    auto player = state.getPlayers()[state.getCurrentPlayer()];
+    auto position = player->getPosition();
+    std::array<int, 2> target;
+    if (treasure_index < treasure_list.size()) {
+        target = state.getBoard().findTreasure(treasure_list[treasure_index]);
+    }
+    else {
+        target = player->getStarting_position();
+    }
+    if (target[0] == -1) {
+        return 100000;
+    }
+    int distance = abs(position[0] - target[0]) +abs(position[1] - target[1]);
+    return distance;
+}
+
+vector<state::hardAI::Node> state::hardAI::generateNodes(Node &node) {
+    vector<Node> successors;
+
+    const vector<std::array<int, 2>> legal_inserts = {
         {0, 1}, {0, 3}, {0, 5},
         {6, 1}, {6, 3}, {6, 5},
         {1, 0}, {3, 0}, {5, 0},
         {1, 6}, {3, 6}, {5, 6}
     };
-    for ( array<int, 2> potentialinsert : legal_inserts) {
-        for (int i=0; i<4; i++) {
-            State tempstate = state;
-            for (int j = 0; j < i; j++) {
-                tempstate.getBoard().turnMasterplate();
+    for (auto potentialinsert : legal_inserts) {
+        for (int rotation = 0; rotation < 4; rotation++) {
+            State temp(*node.state);
+            for (int i = 0; i < rotation; i++) {
+                temp.getBoard().turnMasterplate();
             }
-            tempstate.applyInsertion(potentialinsert[0],potentialinsert[1]);
-            Board &tempboard = tempstate.getBoard();
-            array<int, 2> target;
-            auto &tempplayers = tempstate.getPlayers();
-            if (treasure_index <= treasure_list.size() -1) {
-                target = tempboard.findTreasure(treasure_list[treasure_index]);
-            }
-            else {
-                target = tempplayers[state.getCurrentPlayer()]->getStarting_position();
-            }
-            if (target[0] == -1 && target[1] == -1) {
-                continue;
-            }
-            auto playerposition = tempplayers[state.getCurrentPlayer()]->getPosition();  //only works with 2 players and the AI is the second player
-            vector<array<int, 2>> reachable =tempboard.searchPath(playerposition[0], playerposition[1]);
-            for (array<int, 2> pos : reachable) {
-                distance = abs(pos[0]-target[0])+abs(pos[1]-target[1]);
-                if (distance < minDistance) {
-                    cout<<"distance:"<<distance<<"pour l'insert en:"<< potentialinsert[0]<< potentialinsert[1]<<"et mouvement en"<<pos[0]<<pos[1] <<endl;
-                    minDistance = distance;
-                    bestMovement = pos;
-                    rotation = i;
-                    insert = potentialinsert;
+            temp.applyInsertion(potentialinsert[0],potentialinsert[1]);
+
+            auto& board = temp.getBoard();
+
+            auto player = temp.getPlayers()[temp.getCurrentPlayer()];
+            auto pos = player->getPosition();
+            auto reachable = board.searchPath(pos[0],pos[1]);
+            for (auto destination : reachable) {
+                State nextState = temp;
+                auto nextPlayer = nextState.getPlayers()[nextState.getCurrentPlayer()];
+
+                nextPlayer->move(destination[0],destination[1]);
+                std::array<int, 2> target;
+                if (treasure_index < treasure_list.size()) {
+                    target = nextState.getBoard().findTreasure(treasure_list[treasure_index]);
                 }
+                else {
+                    target = player->getStarting_position();
+                }
+                bool treasureReached =destination[0] == target[0] && destination[1] == target[1];
+
+
+                Action act;
+                if (node.firstAction.row == -1) {
+                    act = {potentialinsert[0],potentialinsert[1],rotation,destination};
+                }
+                else {
+                    act = node.firstAction;
+                }
+                Node child(std::make_shared<State>(nextState),act,evaluateNode(nextState));
+                if (treasureReached){
+                    successors.clear();
+                    successors.push_back(child);
+                    return successors;
+                }
+                successors.push_back(child);
             }
-
-
         }
     }
-    Board &board = state.getBoard();
-    for (int i=0; i<rotation; i++) {
-        board.turnMasterplate();
-    }
-    cout<< "insert choisi:"<< insert[0]<< " " <<insert[1] << endl;
-    return insert;
+    return successors;
+}
 
+
+std::array<int, 2> state::hardAI::chooseInsert(State &state) {
+    const int DEPTH = 3;
+    const int BEAM_WIDTH = 30;
+    Action startAction;
+    startAction.destination={-1,-1};
+    startAction.col=-1;
+    startAction.row=-1;
+    startAction.rotation=-1;
+    Node root(std::make_shared<State>(state),startAction,evaluateNode(state));
+    std::vector<Node> beam = {root};
+    for (int depth = 0; depth < DEPTH; depth++) {
+        std::vector<Node> candidates;
+        for (Node &node : beam) {
+            auto successors = generateNodes(node);
+            for (auto& successor : successors) {
+                candidates.push_back(std::move(successor));
+            }
+        }
+        if (candidates.empty()) {
+            break;
+        }
+        auto treasureIt = std::find_if(candidates.begin(),candidates.end(),[](const Node& n) {return n.score == -1;});
+        if (treasureIt != candidates.end()) {
+            bestMovement = treasureIt->firstAction.destination;
+            return {treasureIt->firstAction.row,treasureIt->firstAction.col};
+        }
+
+        std::sort(candidates.begin(),candidates.end(),[](const Node& a, const Node& b) {
+                return a.score < b.score;
+            }
+        );
+        if (candidates.size() > BEAM_WIDTH) {
+            candidates.erase(candidates.begin() + BEAM_WIDTH,candidates.end());
+        }
+
+        beam = std::move(candidates);
+    }
+    bestMovement = beam.front().firstAction.destination;
+    std::array<int, 2> insert ={beam.front().firstAction.row,beam.front().firstAction.col};
+    return insert;
 }
 
 std::array<int, 2> state::hardAI::chooseMovement(std::vector<std::array<int, 2> > reachable, State &state) {
-    if (bestMovement[0] != position[0] || bestMovement[1] != position[1] ) {
-        return bestMovement;
-    }
-    std::array<int, 2> mov;
-    int movenumber;
-    std::random_device randomDevice; // seed
-    std::mt19937 generator(randomDevice()); //Mersenne Twister
-    std::uniform_int_distribution<int> distribution(0,reachable.size()-1);
-    movenumber = distribution(generator);
-    mov =reachable[movenumber];
-    return mov;
+    return bestMovement;
 }
 
 std::unique_ptr<state::Entity> state::hardAI::clone() {

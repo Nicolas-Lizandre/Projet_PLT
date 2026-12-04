@@ -184,3 +184,6 @@ void state::State::dealTreasures() {
     }
 }
 
+void state::State::setCurrentPlayer (int turn) {
+    currentPlayer=turn;
+}

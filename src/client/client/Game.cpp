@@ -14,7 +14,7 @@
 
 #include "state/Player.h"
 #include "state/easyAI.h"
-
+#include "state/hardAI.h"
 
 using namespace std;
 using namespace state;
@@ -28,7 +28,7 @@ void client::Game::run() {
     Board &board = state.getBoard();
     board.shuffle();
     state.getPlayers().clear();
-    state.getPlayers().push_back(std::make_unique<easyAI>(0,0)); //Player0
+    state.getPlayers().push_back(std::make_unique<hardAI>(0,0)); //Player0
     state.getPlayers().push_back(std::make_unique<heuristicAI>(6,6)); //Player1
 
     std::vector<std::shared_ptr<Entity>> & players = state.getPlayers();
@@ -197,6 +197,7 @@ void client::Game::run() {
         }
 
         PlayerTurn = (PlayerTurn + 1) % 2;
+        state.setCurrentPlayer(PlayerTurn);
         cout << endl;
     }
 }
