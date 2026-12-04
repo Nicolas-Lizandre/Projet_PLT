@@ -7,6 +7,7 @@
 #include <ostream>
 #include <SFML/System/Vector2.hpp>
 #include <state/easyAI.h>
+#include <state/hardAI.h>
 #include <state/heuristicAI.h>
 #include <state/Player.h>
 #include <state/State.h>
@@ -40,8 +41,8 @@ void setEntitiesCOMMAND::exec () {
                 std::make_unique<state::easyAI>(initial_positions[given_placement][0],initial_positions[given_placement][1])); break;
             case HEURISTIC_AI : gamecore.getPlayers().push_back(
                 std::make_unique<state::heuristicAI>(initial_positions[given_placement][0],initial_positions[given_placement][1])); break;
-            case HARD_AI : /*gamecore.getPlayers().at(given_placement) =
-                std::make_unique<state::hardAI>(initial_positions[given_placement][0],initial_positions[given_placement][1]);*/ break;
+            case HARD_AI : gamecore.getPlayers().push_back(
+                std::make_unique<state::hardAI>(initial_positions[given_placement][0],initial_positions[given_placement][1])); break;
             //To cancel given_placement
             case NONE : given_placement --; break;
         }
