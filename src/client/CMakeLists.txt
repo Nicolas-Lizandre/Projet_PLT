@@ -15,18 +15,17 @@ add_library(${lib_client_target} STATIC ${client_sources} ${jsoncpp_sources}
         render/Render.cpp
         render/TitleScreen.cpp
         render/ArialFont.cpp
-        render/ListCommands.cpp
+        ../shared/engine/Engine.cpp
         render/ScreenState.cpp
-        render/RulesAPI.cpp
         render/GameModeScreen.cpp
         render/GameScreen.cpp
-        render/InsertPlateCOMMAND.cpp
-        render/rotateMasterPlateCOMMAND.cpp
-        render/Command.cpp
+        ../shared/engine/InsertPlateCOMMAND.cpp
+        ../shared/engine/rotateMasterPlateCOMMAND.cpp
+        ../shared/engine/Command.cpp
         client/GameWithRender.cpp
-        render/moveCOMMAND.cpp
+        ../shared/engine/moveCOMMAND.cpp
         render/VictoryScreen.cpp
-        render/setEntitiesCOMMAND.cpp)
+        ../shared/engine/setEntitiesCOMMAND.cpp)
 add_dependencies(${lib_client_target} generate-headers)
 target_include_directories(${lib_client_target} PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}
@@ -46,7 +45,7 @@ target_compile_options(${lib_client_target} PUBLIC
 )
 # Compile "client" executable
 add_executable(${client_target} main.cpp
-        render/moveCOMMAND.cpp
+        ../shared/engine/moveCOMMAND.cpp
 )
 target_link_libraries(${client_target} PUBLIC 
   ${lib_client_target}

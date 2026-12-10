@@ -9,40 +9,27 @@
 #include <string>
 #include <algorithm>
 #include <random>
+#include <thread>
 
 using namespace client;
 
-bool render_running = false;
+bool running = false;
 
 GameWithRender::GameWithRender() :
-gamecore(state::State(mutex)), list_commands(render::ListCommands(mutex)), render(render::Render(gamecore,list_commands)) {
+gamecore(state::State(mutex)), engine(engine::Engine(mutex,running)), render(render::Render(gamecore,engine,mutex)) {
     gamecore.getBoard().shuffle();
 }
 
 GameWithRender::~GameWithRender() = default;
 
 void GameWithRender::run(){
-    render.run();
-    //WIP : Test avec threads (ft pas)
-    /*
-    render_running = true;
-
-    std::thread task_exec_commands(&GameWithRender::execQueriedCommands, this);
-    std::thread task_render(&render::Render::run, &render);
-
-    task_render.join(); //Attente de la fin du render
-    render_running = false;
-    task_exec_commands.join();
-    */
+    running = true;
+    std::thread engine_task(&engine::Engine::run, &engine);
+    render.run(); //le SFML doit être dans le thread principal
+    running = false;
+    engine_task.join(); //Attente de la fin du render
+    std::cout << "ergr" << std::endl;
 }
 
-void GameWithRender::execQueriedCommands() { //Doit se faire dans un thread parallèle (se finissant lorsque windowOnClose)
-    /* WIP : Ce bout de code est mis dans Render en attendant
-    while (render_running) {
-        list_commands.exeAll();
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    }
-    */
-}
 
 

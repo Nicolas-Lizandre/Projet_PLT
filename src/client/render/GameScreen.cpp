@@ -4,17 +4,14 @@
 #include "GameScreen.h"
 
 #include <iostream>
-#include <state/AssetsPath.h>
+#include "AssetsPath.h"
 #include <state/Board.h>
-#include <state/I.h>
-#include <state/Plate.h>
-#include <state/T.h>
 
 #include "ArialFont.h"
-#include "InsertPlateCOMMAND.h"
-#include "ListCommands.h"
-#include "moveCOMMAND.h"
-#include "rotateMasterplateCOMMAND.h"
+#include <engine/InsertPlateCOMMAND.h>
+#include <engine/moveCOMMAND.h>
+#include <engine/rotateMasterplateCOMMAND.h>
+#include <engine/Engine.h>
 
 using namespace render;
 
@@ -48,8 +45,8 @@ ScreenStateQUERIED GameScreen::getDemandScreenChange () {
     return demand_screen_change;
 }
 
-GameScreen::GameScreen (sf::RenderWindow & window, state::State & gamecore, ListCommands & list_commands)
-: ScreenState(window), gamecore(gamecore), list_commands(list_commands) {
+GameScreen::GameScreen (sf::RenderWindow & window, state::State & gamecore, engine::Engine & engine)
+: ScreenState(window), gamecore(gamecore), engine(engine) {
     std::cout << "Created GameScreen" << std::endl;
 
     /*All the Sprite are for the background so no need to erase them in drawablesUpdate
@@ -107,7 +104,7 @@ void GameScreen::handleEvents (sf::Event & event) {
                     if(complete_sprite.sprite->getGlobalBounds().contains(mousePos)) {
                         std::cout << "graybox selected" << std::endl;
                         sf::Vector2i insert_coord = getInsertCoordinatesFromGrayBoxBonds(complete_sprite);
-                        list_commands.add(std::make_unique<InsertPlateCOMMAND>(gamecore,insert_coord.x,insert_coord.y));
+                        engine.add(std::make_unique<engine::InsertPlateCOMMAND>(insert_coord.x,insert_coord.y,gamecore));
                         //mousePos suffit pour deviner lequel c'est
                     }
                 }
@@ -125,7 +122,7 @@ void GameScreen::handleEvents (sf::Event & event) {
                         //Enlève le contour du plateau
                         if(mouseX >= 0 && mouseY >= 0 && mouseX < PLATE_SIZE*7 && mouseY < PLATE_SIZE*7) {
                             std::cout << "Zone Cliqué : " << Y << " "<< X << std::endl;
-                            list_commands.add(std::make_unique<moveCOMMAND>(Y,X,gamecore));
+                            engine.add(std::make_unique<engine::moveCOMMAND>(Y,X,gamecore));
                             //Attention i->y et j->x !!
                         }
                     }
@@ -136,7 +133,7 @@ void GameScreen::handleEvents (sf::Event & event) {
             for (auto & complete_sprite : list_complete_sprites) {
                 if(complete_sprite.name_id == "masterplate_graybox") {
                     if(complete_sprite.sprite->getGlobalBounds().contains(mousePos)) {
-                        list_commands.add(std::make_unique<rotateMasterplateCOMMAND>(gamecore));
+                        engine.add(std::make_unique<engine::rotateMasterplateCOMMAND>(gamecore));
                         std::cout << "masterplate_graybox selected" << std::endl;
                     }
                 }
@@ -168,7 +165,7 @@ void GameScreen::drawablesUpdate() {
 
             //Part1 : Plate Sprite
             if (plate){
-                addCompleteSprite(state::AssetsPath::getPlateAssetPath(*plate),
+                addCompleteSprite(AssetsPath::getPlateAssetPath(*plate),
                     sf::Vector2f(GameScreen::convert_PlaygroundPosition_To_SpritePosition(i, j)),
                     {1,1}, false);
             }
@@ -179,7 +176,7 @@ void GameScreen::drawablesUpdate() {
             }
             ///Part2 : Plate Treasure Sprite
             if(!plate->hasTreasure(state::Treasure::NONE)) { //hasTreasure est mal codé (dans le sens il est censé être un test à NONE !!)
-                addCompleteSprite(state::AssetsPath::getTreasureAssetPath(plate->getTreasure()),
+                addCompleteSprite(AssetsPath::getTreasureAssetPath(plate->getTreasure()),
             {GameScreen::convert_PlaygroundPosition_To_SpritePosition(i, j).x+7.f,GameScreen::convert_PlaygroundPosition_To_SpritePosition(i, j).y+7.f},
                 {1,1}, false);
             }
@@ -188,11 +185,11 @@ void GameScreen::drawablesUpdate() {
 
     //MasterPlate
     auto masterplate = gamecore.getBoard().getMasterplate();
-    addCompleteSprite(state::AssetsPath::getPlateAssetPath(masterplate),
+    addCompleteSprite(AssetsPath::getPlateAssetPath(masterplate),
         {575.f, 150.f},{4.f, 4.f},false);
     //MasterPlate treasure
     if(!masterplate.hasTreasure(state::Treasure::NONE)) {
-        addCompleteSprite(state::AssetsPath::getTreasureAssetPath(masterplate.getTreasure()),
+        addCompleteSprite(AssetsPath::getTreasureAssetPath(masterplate.getTreasure()),
             {575.f+7.f, 150.f+7.f},{4.f, 4.f},false);
     }
 
@@ -204,7 +201,7 @@ void GameScreen::drawablesUpdate() {
     std::vector<std::shared_ptr<state::Entity>> &players = gamecore.getPlayers(); //To make the code simpler
     for(int i = 0; i < players.size(); i++) {
         //Piece Sprite
-        addCompleteSprite(state::AssetsPath::getPieceAssetPath(i),
+        addCompleteSprite(AssetsPath::getPieceAssetPath(i),
         sf::Vector2f(convert_PlaygroundPosition_To_SpritePosition(players[i]->getPosition()[0], players[i]->getPosition()[1])),
         {1,1},false);
 
@@ -233,7 +230,7 @@ void GameScreen::drawablesUpdate() {
                 sf::Color::White, {700.f, 425.f}, false);
 
             //Treasure to obtain
-            addCompleteSprite(state::AssetsPath::getTreasureAssetPath(players[i]->getCurrentTreasure()),
+            addCompleteSprite(AssetsPath::getTreasureAssetPath(players[i]->getCurrentTreasure()),
                 {590.f, 425.f},{2.f, 2.f},false);
         }
     }

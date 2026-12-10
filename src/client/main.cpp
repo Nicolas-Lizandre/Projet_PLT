@@ -24,9 +24,10 @@ int main()
     GameWithRender game;
     game.run();
 
+    /*
     //Morceau de code de Fayçal
     client::Game game1= client::Game();
-    game1.run();
+    game1.run();*/
 
     return 0;
 

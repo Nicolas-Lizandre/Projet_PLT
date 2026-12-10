@@ -5,12 +5,12 @@
 
 #include <algorithm>
 
-#include "setEntitiesCOMMAND.h"
+#include "engine/setEntitiesCOMMAND.h"
 
 #include <iostream>
 
 #include "ArialFont.h"
-#include "ListCommands.h"
+#include "engine/Engine.h"
 
 using namespace render;
 
@@ -21,11 +21,11 @@ inline const std::array<sf::Vector2f, 4> toogle_positions =
     sf::Vector2f(300.f, 300.f),
     sf::Vector2f(300.f, 400.f)};
 
-GameModeScreen::GameModeScreen (sf::RenderWindow & window, state::State & gamecore, ListCommands & list_commands) :
-ScreenState(window), gamecore(gamecore), list_commands(list_commands) {
+GameModeScreen::GameModeScreen (sf::RenderWindow & window, state::State & gamecore, engine::Engine & engine) :
+ScreenState(window), gamecore(gamecore), engine(engine) {
     std::cout << "Created GameModeScreen" << std::endl;
 
-    toogle_list = {NONE, NONE, NONE, NONE};
+    toogle_list = {engine::NONE, engine::NONE, engine::NONE, engine::NONE};
 
     //Background (red-yellow gradient)
     addCompleteSprite("../assets/Background_LABYRINTHE.png",
@@ -94,11 +94,12 @@ void GameModeScreen::handleEvents (sf::Event & event) {
             if (mousePos.x >240 && mousePos.y > 500 && mousePos.x < 555 && mousePos.y < 566) {
                 //Intern method count number entity - to do
                 int found = 0;
-                for (EntityQUERIED e : toogle_list){
-                    if (e != NONE){++found;}
+                for (engine::EntityQUERIED e : toogle_list){
+                    if (e != engine::NONE){++found;}
+
                 }
                 if (found >= 2){ // ">=" will prevent impossible Game with 1 or 0 entity
-                    list_commands.add(std::make_unique<setEntitiesCOMMAND>(gamecore,toogle_list));
+                    engine.add(std::make_unique<engine::setEntitiesCOMMAND>(toogle_list,gamecore));
                     demand_screen_change = GAMESCREEN;
                 }
                 else {
@@ -126,16 +127,16 @@ void GameModeScreen::drawablesUpdate() {
     //Toogle Text
     for(int i = 0; i < MAX_PLAYERS; i++) { //
         switch(toogle_list[i]) {
-            case NONE : addCompleteText(sf::Text(ArialFont::font, std::string("NONE"), 30),
-                    sf::Color::White,toogle_positions[i],false); break;
-            case HUMAN : addCompleteText(sf::Text(ArialFont::font, std::string("HUMAN"), 30),
-                    sf::Color::White,toogle_positions[i],false); break;
-            case EASY_AI : addCompleteText(sf::Text(ArialFont::font, std::string("EASY_AI"), 30),
-                    sf::Color::White,toogle_positions[i],false); break;
-            case HEURISTIC_AI : addCompleteText(sf::Text(ArialFont::font, std::string("NORMAL_AI"), 30),
-                    sf::Color::White,toogle_positions[i],false); break;
-            case HARD_AI : addCompleteText(sf::Text(ArialFont::font, std::string("HARD_AI"), 30),
-                    sf::Color::White,toogle_positions[i],false); break;
+            case engine::NONE : addCompleteText(sf::Text(ArialFont::font, std::string("NONE"), 30),
+                                                sf::Color::White,toogle_positions[i],false); break;
+            case engine::HUMAN : addCompleteText(sf::Text(ArialFont::font, std::string("HUMAN"), 30),
+                                                 sf::Color::White,toogle_positions[i],false); break;
+            case engine::EASY_AI : addCompleteText(sf::Text(ArialFont::font, std::string("EASY_AI"), 30),
+                                                   sf::Color::White,toogle_positions[i],false); break;
+            case engine::HEURISTIC_AI : addCompleteText(sf::Text(ArialFont::font, std::string("NORMAL_AI"), 30),
+                                                        sf::Color::White,toogle_positions[i],false); break;
+            case engine::HARD_AI : addCompleteText(sf::Text(ArialFont::font, std::string("HARD_AI"), 30),
+                                                   sf::Color::White,toogle_positions[i],false); break;
         }
 
     }
@@ -143,19 +144,19 @@ void GameModeScreen::drawablesUpdate() {
 }
 
 void GameModeScreen::tooglePlayer(int playerID) {
-    if(toogle_list[playerID] == NONE) {
-        toogle_list[playerID] = HUMAN;
+    if(toogle_list[playerID] == engine::NONE) {
+        toogle_list[playerID] = engine::HUMAN;
     }
-    else if(toogle_list[playerID] == HUMAN) {
-        toogle_list[playerID] = EASY_AI;
+    else if(toogle_list[playerID] == engine::HUMAN) {
+        toogle_list[playerID] = engine::EASY_AI;
     }
-    else if(toogle_list[playerID] == EASY_AI) {
-        toogle_list[playerID] = HEURISTIC_AI;
+    else if(toogle_list[playerID] == engine::EASY_AI) {
+        toogle_list[playerID] = engine::HEURISTIC_AI;
     }
-    else if(toogle_list[playerID] == HEURISTIC_AI) {
-        toogle_list[playerID] = HARD_AI;
+    else if(toogle_list[playerID] == engine::HEURISTIC_AI) {
+        toogle_list[playerID] = engine::HARD_AI;
     }
-    else if(toogle_list[playerID] == HARD_AI) {
-        toogle_list[playerID] = NONE;
+    else if(toogle_list[playerID] == engine::HARD_AI) {
+        toogle_list[playerID] = engine::NONE;
     }
 }

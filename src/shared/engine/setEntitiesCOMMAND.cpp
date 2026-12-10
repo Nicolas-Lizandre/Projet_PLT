@@ -19,10 +19,10 @@ inline const std::array<std::array<int, 2>, 4> initial_positions{{
 }};
 
 
-using namespace render;
+using namespace engine;
 
-setEntitiesCOMMAND::setEntitiesCOMMAND (state::State & gamecore, std::array<EntityQUERIED,4> demand_entity_list) :
-gamecore(gamecore), demand_entity_list(demand_entity_list) {
+setEntitiesCOMMAND::setEntitiesCOMMAND (std::array<EntityQUERIED,4> demand_entity_list,state::State & gamecore) :
+Command(gamecore), demand_entity_list(demand_entity_list) {
 }
 
 //HARD AI not implemented !!!!!!!!!!!!

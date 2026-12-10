@@ -4,14 +4,15 @@
 #include "Command.h"
 
 #include <state/Board.h>
-#include "render/moveCOMMAND.h"
+#include "moveCOMMAND.h"
 
 #include <iostream>
 #include <ostream>
 #include <state/State.h>
-using namespace render;
 
-moveCOMMAND::moveCOMMAND (int i, int j, state::State & gamecore) : i(i), j(j), gamecore(gamecore) {}
+using namespace engine;
+
+moveCOMMAND::moveCOMMAND (int i, int j, state::State & gamecore) : i(i), j(j), Command(gamecore) {}
 
 
 void moveCOMMAND::moveCOMMAND::exec () {

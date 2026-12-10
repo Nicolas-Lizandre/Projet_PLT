@@ -7,9 +7,9 @@
 
 #include "rotateMasterplateCOMMAND.h"
 
-using namespace render;
+using namespace engine;
 
-rotateMasterplateCOMMAND::rotateMasterplateCOMMAND (state::State & gamecore) : gamecore(gamecore) {
+rotateMasterplateCOMMAND::rotateMasterplateCOMMAND (state::State & gamecore) : Command(gamecore) {
 }
 
 void rotateMasterplateCOMMAND::exec () {
