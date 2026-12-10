@@ -40,10 +40,10 @@ bool State::verifyMovementValidity(int i, int j,std::vector<std::array<int, 2>> 
 
 bool State::applyInsertion(int i, int j) {
     // Insert the plate before moving the players
-    if (!board.insertPlate(i, j)) {
+    if (!board.verifyInsertValidity(i,j)) {
         return false;
     }
-
+    board.insertPlate(i, j);
     movePlayers(i, j);
     return true;
 }

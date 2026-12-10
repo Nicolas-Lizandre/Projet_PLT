@@ -30,12 +30,6 @@ BOOST_AUTO_TEST_CASE(Test_Board_Insertion_Positions)
         BOOST_CHECK(board.insertPlate(6, i));  // Bord du bas
         BOOST_CHECK(board.insertPlate(i, 6));  // Bord de droite
     }
-
-    BOOST_CHECK(!board.insertPlate(0, 0));   // Coin
-    BOOST_CHECK(!board.insertPlate(0, 2));   // Indice pair sur le bord du haut
-    BOOST_CHECK(!board.insertPlate(3, 3));   // Centre du plateau
-    BOOST_CHECK(!board.insertPlate(-1, 3));  // Ligne hors de la grille
-    BOOST_CHECK(!board.insertPlate(3, 7));   // Colonne hors de la grille
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_Insert_From_Top)
@@ -101,6 +95,31 @@ BOOST_AUTO_TEST_CASE(Test_Board_Insert_From_Right)
     BOOST_CHECK(!board.hasTreasureAt(3, 6, Treasure::DRAGON));
     BOOST_CHECK(board.getMasterplate().hasTreasure(Treasure::GHOST));
 }
+
+BOOST_AUTO_TEST_CASE(Test_Board_Verify_Valid_Insertion)
+{
+    Board board;
+
+    for (int i = 1; i <= 5; i += 2) {
+        BOOST_CHECK(board.verifyInsertValidity(0, i));  // Bord du haut
+        BOOST_CHECK(board.verifyInsertValidity(i, 0));  // Bord de gauche
+        BOOST_CHECK(board.verifyInsertValidity(6, i));  // Bord du bas
+        BOOST_CHECK(board.verifyInsertValidity(i, 6));  // Bord de droite
+    }
+}
+
+BOOST_AUTO_TEST_CASE(Test_Board_Verify_Invalid_Insertion)
+{
+    Board board;
+
+    BOOST_CHECK(!board.verifyInsertValidity(0, 0));   // Coin
+    BOOST_CHECK(!board.verifyInsertValidity(0, 2));   // Indice pair sur le bord du haut
+    BOOST_CHECK(!board.verifyInsertValidity(3, 3));   // Centre du plateau
+    BOOST_CHECK(!board.verifyInsertValidity(-1, 3));  // Ligne hors de la grille
+    BOOST_CHECK(!board.verifyInsertValidity(3, 7));   // Colonne hors de la grille
+}
+
+
 
 BOOST_AUTO_TEST_CASE(Test_Board_Turn_MasterPlate)
 {
