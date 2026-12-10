@@ -8,9 +8,13 @@
 #include <iostream>
 #include <ostream>
 #include <random>
+#include <limits>
 
 using namespace std;
 using namespace state;
+
+#define BEAM_WIDTH 30
+#define BEAM_DEPTH 3
 
 ai::hardAI::hardAI() {
 }
@@ -29,7 +33,7 @@ double ai::hardAI::evaluateNode(State &state) {
         target = player->getStarting_position();
     }
     if (target[0] == -1) {
-        return 100000;
+        return std::numeric_limits<int>::max();
     }
     int distance = abs(position[0] - target[0]) +abs(position[1] - target[1]);
     return distance;
@@ -41,13 +45,8 @@ vector<ai::hardAI::Node> ai::hardAI::generateNodes(Node &node) {
     auto player = state.getPlayers()[state.getCurrentPlayer()];
     auto treasure_index = player->getTreasureIndex();
     auto treasure_list = player->getTreasureList();
-    const vector<std::array<int, 2>> legal_inserts = {
-        {0, 1}, {0, 3}, {0, 5},
-        {6, 1}, {6, 3}, {6, 5},
-        {1, 0}, {3, 0}, {5, 0},
-        {1, 6}, {3, 6}, {5, 6}
-    };
-    for (auto potentialinsert : legal_inserts) {
+
+    for (auto potentialinsert : state.getBoard().legal_inserts) {
         for (int rotation = 0; rotation < 4; rotation++) {
             State temp(*node.state);
             for (int i = 0; i < rotation; i++) {
@@ -97,8 +96,6 @@ vector<ai::hardAI::Node> ai::hardAI::generateNodes(Node &node) {
 
 
 std::array<int, 2> ai::hardAI::chooseInsert(State &state) {
-    const int DEPTH = 3;
-    const int BEAM_WIDTH = 30;
     Action startAction;
     startAction.destination={-1,-1};
     startAction.col=-1;
@@ -106,7 +103,7 @@ std::array<int, 2> ai::hardAI::chooseInsert(State &state) {
     startAction.rotation=-1;
     Node root(std::make_shared<State>(state),startAction,evaluateNode(state));
     std::vector<Node> beam = {root};
-    for (int depth = 0; depth < DEPTH; depth++) {
+    for (int depth = 0; depth < BEAM_DEPTH; depth++) {
         std::vector<Node> candidates;
         for (Node &node : beam) {
             auto successors = generateNodes(node);

@@ -42,12 +42,6 @@ Board::Board(): playground{}, masterplate{} {
 
 
 bool Board::verifyInsertValidity(int i, int j) {
-     int legal_inserts[12][2] = {
-        {FIRST_LINE, SECOND_COLUMN}, {FIRST_LINE, FOURTH_COLUMN}, {FIRST_LINE, SIXTH_COLUMN},
-        {LAST_LINE, SECOND_COLUMN}, {LAST_LINE, FOURTH_COLUMN}, {LAST_LINE, SIXTH_COLUMN},
-        {SECOND_LINE, FIRST_COLUMN}, {FOURTH_LINE, FIRST_COLUMN}, {SIXTH_LINE, FIRST_COLUMN},
-        {SECOND_LINE, LAST_COLUMN}, {FOURTH_LINE, LAST_COLUMN}, {SIXTH_LINE, LAST_COLUMN}
-    };
     for ( auto& pos : legal_inserts) {
         if (pos[0] == i && pos[1] == j) {
             return true;

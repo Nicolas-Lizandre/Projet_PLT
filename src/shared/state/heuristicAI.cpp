@@ -6,6 +6,7 @@
 #include <iostream>
 #include <ostream>
 #include <random>
+#include <limits>
 
 using namespace std;
 
@@ -15,18 +16,13 @@ state::heuristicAI::heuristicAI(int i, int j): Entity(i,j) {
     starting_position[0]=i;
     starting_position[1]=j;
 }
+
 std::array<int, 2> state::heuristicAI::chooseInsert(State &state) {
-    int minDistance = 1000;
+    int minDistance = std::numeric_limits<int>::max();
     int distance;
     int rotation;
     array<int, 2> insert;
-    vector<std::array<int, 2>> legal_inserts = {
-        {0, 1}, {0, 3}, {0, 5},
-        {6, 1}, {6, 3}, {6, 5},
-        {1, 0}, {3, 0}, {5, 0},
-        {1, 6}, {3, 6}, {5, 6}
-    };
-    for ( array<int, 2> potentialinsert : legal_inserts) {
+    for ( array<int, 2> potentialinsert : state.getBoard().legal_inserts) {
         for (int i=0; i<4; i++) {
             State tempstate = state;
             for (int j = 0; j < i; j++) {
@@ -57,8 +53,6 @@ std::array<int, 2> state::heuristicAI::chooseInsert(State &state) {
                     insert = potentialinsert;
                 }
             }
-
-
         }
     }
     Board &board = state.getBoard();
@@ -67,11 +61,10 @@ std::array<int, 2> state::heuristicAI::chooseInsert(State &state) {
     }
     cout<< "insert choisi:"<< insert[0]<< " " <<insert[1] << endl;
     return insert;
-
 }
 
 std::array<int, 2> state::heuristicAI::chooseMovement(std::vector<std::array<int, 2> > reachable, State &state) {
-    if (bestMovement[0] != position[0] || bestMovement[1] != position[1] ) {
+    if (bestMovement[0] != position[0] || bestMovement[1] != position[1] ) {  // to prevent the AI from getting stuck, it will move randomly if its best move is to stay on the same plate
         return bestMovement;
     }
     std::array<int, 2> mov;
