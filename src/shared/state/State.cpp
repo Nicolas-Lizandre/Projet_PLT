@@ -8,8 +8,8 @@
 #include <random>
 
 #include "Player.h"
-#include "easyAI.h"
-#include "heuristicAI.h"
+#include "ai/easyAI.h"
+#include "ai/heuristicAI.h"
 
 using namespace state;
 
@@ -21,7 +21,7 @@ Board& State::getBoard(){
     return board;
 }
 
-std::vector<std::shared_ptr<Entity>>& State::getPlayers()  {
+std::vector<std::shared_ptr<Player>>& State::getPlayers()  {
     return players;
 }
 
@@ -39,10 +39,10 @@ bool State::verifyMovementValidity(int i, int j,std::vector<std::array<int, 2>> 
 }
 
 bool State::applyInsertion(int i, int j) {
-    // Insert the plate before moving the players
     if (!board.verifyInsertValidity(i,j)) {
         return false;
     }
+    // Insert the plate before moving the players
     board.insertPlate(i, j);
     movePlayers(i, j);
     return true;
@@ -78,7 +78,7 @@ bool State::obtainTreasure(int playerIndex) {
         return false;
     }
 
-    Entity &player = *players[playerIndex];
+    Player &player = *players[playerIndex];
     std::array<int, 2> position = player.getPosition();
 
     if (!board.hasTreasureAt(position[0], position[1],
@@ -128,8 +128,6 @@ void State::advanceTurn () {
             //return; <- If the next turn is for CPUs it will be done immediatly
         }
     }
-
-
 
     //Case CPU
     if(typeid(*players.at(currentPlayer)) != typeid(Player)) {

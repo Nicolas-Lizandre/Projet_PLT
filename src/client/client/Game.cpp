@@ -8,17 +8,25 @@
 #include <vector>
 #include <string>
 #include <SFML/Window/Touch.hpp>
-#include <state/heuristicAI.h>
+#include <ai/heuristicAI.h>
 
 #include "state/Player.h"
-#include "state/easyAI.h"
-#include "state/hardAI.h"
+#include "ai/easyAI.h"
+#include "ai/hardAI.h"
 
 using namespace std;
 using namespace state;
+using namespace ai;
 
 client::Game::Game() : state(State(mutex)) {
 }
+
+enum Player_Level {
+    HUMAN,
+    EASY,
+    NORMAL,
+    HARD
+  };
 
 void client::Game::run() {
 
@@ -26,10 +34,25 @@ void client::Game::run() {
     Board &board = state.getBoard();
     board.shuffle();
     state.getPlayers().clear();
-    state.getPlayers().push_back(std::make_unique<heuristicAI>(0,0)); //Player0
-    state.getPlayers().push_back(std::make_unique<hardAI>(6,6)); //Player1
-
-    std::vector<std::shared_ptr<Entity>> & players = state.getPlayers();
+    state.getPlayers().push_back(std::make_unique<Player>(0,0)); //Player0
+    state.getPlayers().push_back(std::make_unique<Player>(6,6)); //Player1
+    std::array<int,2> Player_type={NORMAL,HARD};
+    std::vector<std::unique_ptr<AI>> ai_list;
+    for (auto type: Player_type) {
+        if (type==HUMAN) {
+            ai_list.push_back(NULL);
+        }
+        else if (type==EASY) {
+            ai_list.push_back(std::make_unique<easyAI>());
+        }
+        else if (type==NORMAL) {
+            ai_list.push_back(std::make_unique<heuristicAI>());
+        }
+        else if (type==HARD) {
+            ai_list.push_back(std::make_unique<hardAI>());
+        }
+    }
+    std::vector<std::shared_ptr<Player>> & players = state.getPlayers();
 
     string s;
     std::array<int, 2> mov;
@@ -88,7 +111,12 @@ void client::Game::run() {
                  << startingPositions[PlayerTurn][1] << ")." << endl;
         }
 
-        mov = players[PlayerTurn]->chooseInsert(state);
+        if (Player_type[PlayerTurn]==HUMAN) {
+            mov = players[PlayerTurn]->chooseInsert(state);
+        }
+        else {
+            mov = ai_list[PlayerTurn]->chooseInsert(state);
+        }
         // Update tiles and players together
         if (!state.applyInsertion(mov[0], mov[1])) {
             cout << "Illegal insertion" << endl;
@@ -112,7 +140,13 @@ void client::Game::run() {
             cout << "\n";
         }
 
-        mov = players[PlayerTurn]->chooseMovement(atteignables,state);
+
+        if (Player_type[PlayerTurn]==HUMAN) {
+            mov = players[PlayerTurn]->chooseMovement(atteignables,state);
+        }
+        else {
+            mov= ai_list[PlayerTurn]->chooseMovement(atteignables,state);
+        }
 
         if (state.verifyMovementValidity(mov[0], mov[1], atteignables)) {
             players[PlayerTurn]->move(mov[0], mov[1]);
@@ -127,10 +161,10 @@ void client::Game::run() {
                      << " !\033[0m" << endl;
             }
 
-            if (players[PlayerTurn]->getCurrentTreasure() == Treasure::NONE &&
+            if (players[PlayerTurn]->getCurrentTreasure() == NONE &&
                 players[PlayerTurn]->getPosition() ==
                     startingPositions[PlayerTurn]) {
-                board.display({}, getPositions(), Treasure::NONE);
+                board.display({}, getPositions(), NONE);
 
                 cout << "Victoire du Player" << PlayerTurn
                      << " ! Les 12 tresors sont obtenus "
@@ -141,7 +175,6 @@ void client::Game::run() {
 
         PlayerTurn = (PlayerTurn + 1) % 2;
         state.setCurrentPlayer(PlayerTurn);
-        printf("tour numero %d",state.getCurrentPlayer());
         cout << endl;
     }
 }

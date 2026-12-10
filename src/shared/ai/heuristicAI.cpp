@@ -6,6 +6,7 @@
 #include <iostream>
 #include <ostream>
 #include <random>
+#include <limits>
 
 using namespace std;
 using namespace state;
@@ -14,20 +15,15 @@ ai::heuristicAI::heuristicAI() {
 }
 
 std::array<int, 2> ai::heuristicAI::chooseInsert(State &state) {
-    int minDistance = 1000;
+    int minDistance = std::numeric_limits<int>::max();
+    printf("%d",minDistance);
     int distance;
     int rotation;
     array<int, 2> insert;
     auto player = state.getPlayers()[state.getCurrentPlayer()];
     auto treasure_index = player->getTreasureIndex();
     auto treasure_list = player->getTreasureList();
-    vector<std::array<int, 2>> legal_inserts = {
-        {0, 1}, {0, 3}, {0, 5},
-        {6, 1}, {6, 3}, {6, 5},
-        {1, 0}, {3, 0}, {5, 0},
-        {1, 6}, {3, 6}, {5, 6}
-    };
-    for ( array<int, 2> potentialinsert : legal_inserts) {
+    for ( array<int, 2> potentialinsert : state.getBoard().legal_inserts) {
         for (int i=0; i<4; i++) {
             State tempstate = state;
             for (int j = 0; j < i; j++) {

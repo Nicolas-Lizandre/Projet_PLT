@@ -21,8 +21,8 @@ using namespace client;
 int main()
 {
     //render
-    GameWithRender game;
-    game.run();
+    //GameWithRender game;
+    //game.run();
 
     //terminal
     Game game1= Game();

@@ -17,7 +17,7 @@ moveCOMMAND::moveCOMMAND (int i, int j, state::State & gamecore) : i(i), j(j), g
 void moveCOMMAND::moveCOMMAND::exec () {
     if(gamecore.getPhase() == state::MOVE) {
 
-        std::shared_ptr<state::Entity> & player = gamecore.getPlayers()[gamecore.getCurrentPlayer()];
+        std::shared_ptr<state::Player> & player = gamecore.getPlayers()[gamecore.getCurrentPlayer()];
         std::array<int, 2> player_pos = player->getPosition(); //chope position joueur
 
         for (auto available_pos : gamecore.getBoard().searchPath(player_pos[0], player_pos[1])) {
