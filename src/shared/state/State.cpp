@@ -8,8 +8,7 @@
 #include <random>
 
 #include "Player.h"
-#include "easyAI.h"
-#include "heuristicAI.h"
+
 
 state::State::State(std::mutex & mutex): mutex(mutex), board{}, players{} {
 
@@ -19,7 +18,7 @@ state::Board& state::State::getBoard(){
     return board;
 }
 
-std::vector<std::shared_ptr<state::Entity>>& state::State::getPlayers()  {
+std::vector<std::shared_ptr<state::Player>>& state::State::getPlayers()  {
     return players;
 }
 
@@ -76,7 +75,7 @@ bool state::State::obtainTreasure(int playerIndex) {
         return false;
     }
 
-    Entity &player = *players[playerIndex];
+    Player &player = *players[playerIndex];
     std::array<int, 2> position = player.getPosition();
 
     if (!board.hasTreasureAt(position[0], position[1],
@@ -92,7 +91,7 @@ bool state::State::obtainTreasure(int playerIndex) {
 state::State::State(State& other)
     : mutex(other.mutex), board(other.board), players(other.players)
 {
-    for (int i = 0; i < players.size(); i++) {
+    for (int i = 0; i < static_cast<int>(players.size()); i++) {
         if (other.players[i]) {
             players[i] = other.players[i]->clone();
         }
@@ -113,25 +112,20 @@ int state::State::getCurrentPlayer() {
 }
 
 void state::State::advanceTurn () {
-    //if the first player is a CPU - we need to do an advance turn immediately
-
-
-    //Case Human
-    if(typeid(*players.at(currentPlayer)) == typeid(Player)) {
-        if (phase == INSERT_PIECE) {
-            phase = MOVE;
-            return;
-        }
-
-        if (phase == MOVE) {
-            currentPlayer = static_cast<int>((currentPlayer + 1) % players.size());
-            phase = INSERT_PIECE;
-            //return; <- If the next turn is for CPUs it will be done immediatly
-        }
+    if (phase == INSERT_PIECE) {
+        phase = MOVE;
+        return;
     }
 
+    if (phase == MOVE) {
+        currentPlayer = static_cast<int>((currentPlayer + 1) % players.size());
+        phase = INSERT_PIECE;
+        //return; <- If the next turn is for CPUs it will be done immediatly
+    }
+}
 
 
+/*
     //Case CPU
     if(typeid(*players.at(currentPlayer)) != typeid(Player)) {
         std::cout<<currentPlayer<<std::endl;
@@ -162,7 +156,7 @@ void state::State::advanceTurn () {
         }
     }
 
-}
+}*/
 
 void state::State::dealTreasures() {
     //Répartition initiale des trésors

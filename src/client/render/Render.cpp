@@ -31,7 +31,7 @@ render::Render::Render (state::State & gamecore, engine::Engine & engine, std::m
 }
 
 render::Render::~Render() {
-    std::cout << std::endl << "Game destroyed" << std::endl;
+    std::cout << std::endl << "Render destroyed" << std::endl;
 }
 
 void render::Render::run() {

@@ -10,10 +10,10 @@
 #include <algorithm>
 #include <random>
 #include <SFML/Window/Touch.hpp>
-#include <state/heuristicAI.h>
+//#include <state/heuristicAI.h>
 
 #include "state/Player.h"
-#include "state/easyAI.h"
+//#include "state/easyAI.h"
 
 
 using namespace std;
@@ -23,6 +23,7 @@ client::Game::Game() : state(state::State(mutex)) {
 }
 
 void client::Game::run() {
+    /*
 
     int PlayerTurn = 0;
     Board &board = state.getBoard();
@@ -31,7 +32,7 @@ void client::Game::run() {
     state.getPlayers().push_back(std::make_unique<easyAI>(0,0)); //Player0
     state.getPlayers().push_back(std::make_unique<heuristicAI>(6,6)); //Player1
 
-    std::vector<std::shared_ptr<Entity>> & players = state.getPlayers();
+    //std::vector<std::shared_ptr<Entity>> & players = state.getPlayers();
 
     string s;
     std::array<int, 2> mov;
@@ -54,7 +55,7 @@ void client::Game::run() {
     }
     */
 
-    const vector<array<int,2>> startingPositions = {
+ /*   const vector<array<int,2>> startingPositions = {
         players[0]->getPosition(),
         players[1]->getPosition()
     };
@@ -199,4 +200,5 @@ void client::Game::run() {
         PlayerTurn = (PlayerTurn + 1) % 2;
         cout << endl;
     }
+    */
 }

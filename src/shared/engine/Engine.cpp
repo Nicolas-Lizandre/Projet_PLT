@@ -11,7 +11,7 @@ Engine::Engine(std::mutex & mutex, bool & running) : mutex(mutex), running(runni
 }
 
 Engine::~Engine() {
-    std::cout <<"ListCommands destroyed"<< std::endl;
+    std::cout <<"Engine destroyed"<< std::endl;
 
 }
 
@@ -32,10 +32,25 @@ void Engine::add (std::unique_ptr<Command> command) {
 
 void Engine::run() {
     while(running) {
+        //if the first player is a CPU - we need to do an advance turn immediately
+
         std::unique_lock<std::mutex> lock(mutex);
         exeAll(); //Needs protection
         lock.unlock();
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
 }
+
+void Engine::setEntityList(std::array<EntityQUERIED, 4> toogle_list) { //Receive GameModeScreen toogle_list
+    entity_list.clear();
+    for (auto & entity : toogle_list) {
+        if(entity != NONE) {
+            entity_list.push_back(entity);
+        }
+    }
+    std::cout<<"Entity list size: "<<entity_list.size()<<std::endl;
+}
+
+
+//Resolution of the CPU by the Engine
 

@@ -28,7 +28,6 @@ void GameWithRender::run(){
     render.run(); //le SFML doit être dans le thread principal
     running = false;
     engine_task.join(); //Attente de la fin du render
-    std::cout << "ergr" << std::endl;
 }
 
 
