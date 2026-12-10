@@ -23,3 +23,10 @@ boost::beast::http::status AbstractService::remove(std::optional<int>)
 {
     throw ServiceException(boost::beast::http::status::method_not_allowed, "DELETE not supported by " + pattern_);
 }
+
+AbstractService::~AbstractService() = default;
+
+const std::string& AbstractService::getPattern() const
+{
+    return pattern_;
+}
