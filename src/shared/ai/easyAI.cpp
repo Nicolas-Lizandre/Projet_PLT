@@ -1,0 +1,61 @@
+//
+// Created by tompi on 20/11/2026.
+//
+#include "easyAI.h"
+
+#include <iostream>
+#include <ostream>
+#include <random>
+
+#include "state.h"
+using namespace state;
+
+ai::easyAI::easyAI() {
+}
+
+std::array<int, 2> ai::easyAI::chooseInsert(State &state) {
+    auto &board = state.getBoard();
+    std::random_device randomDevice; // seed
+    std::mt19937 generator(randomDevice()); //Mersenne Twister
+    std::array<int, 2> insert;
+    int insertnumber;
+    int rotation = 0;
+
+    std::uniform_int_distribution<int> rotationDistribution(0, 3); // uniform distribution for rotation
+    rotation = rotationDistribution(generator);
+    for (int i = 0; i < rotation; i++) {
+        board.turnMasterplate();
+    }
+    std::uniform_int_distribution<int> distribution(0,11);
+    insertnumber = distribution(generator);
+    insert[0] = board.legal_inserts[insertnumber][0];
+    insert[1] = board.legal_inserts[insertnumber][1];
+    return insert;
+}
+
+std::array<int, 2> ai::easyAI::chooseMovement(std::vector<std::array<int, 2> > reachable, State &state) {
+    auto &board = state.getBoard();
+    std::array<int, 2> mov;
+    int movenumber;
+    const auto &playground = std::move(board.getPlayground());
+    auto player = state.getPlayers()[state.getCurrentPlayer()];
+    auto treasure_index = player->getTreasureIndex();
+    auto treasure_list = player->getTreasureList();
+    std::cout << "playground.size()" << std::endl;
+    if (treasure_index < treasure_list.size()){
+        for (std::array<int, 2> reach : reachable) {
+            if (playground[reach[0]][reach[1]]->hasTreasure(treasure_list[treasure_index]) ) {
+                return reach;
+            }
+        }
+    }
+
+    std::random_device randomDevice; // seed
+    std::mt19937 generator(randomDevice()); //Mersenne Twister
+    std::uniform_int_distribution<int> distribution(0,reachable.size()-1);
+    movenumber = distribution(generator);
+    mov =reachable[movenumber];
+    return mov;
+}
+
+
