@@ -6,8 +6,9 @@
 #include <iostream>
 #include <ostream>
 #include <SFML/System/Vector2.hpp>
-#include <state/easyAI.h>
-#include <state/heuristicAI.h>
+#include <ai/easyAI.h>
+#include <ai/heuristicAI.h>
+#include <ai/hardAI.h>
 #include <state/Player.h>
 #include <state/State.h>
 
@@ -26,6 +27,7 @@ gamecore(gamecore), demand_entity_list(demand_entity_list) {
 }
 
 //HARD AI not implemented !!!!!!!!!!!!
+/*
 void setEntitiesCOMMAND::exec () {
     //This is added for making Terminal and Mine version compatible
     gamecore.getPlayers().clear(); //Dois être std::vector
@@ -37,11 +39,11 @@ void setEntitiesCOMMAND::exec () {
             case HUMAN : gamecore.getPlayers().push_back(
                 std::make_unique<state::Player>(initial_positions[given_placement][0],initial_positions[given_placement][1])); break;
             case EASY_AI : gamecore.getPlayers().push_back(
-                std::make_unique<state::easyAI>(initial_positions[given_placement][0],initial_positions[given_placement][1])); break;
+                std::make_unique<ai::easyAI>()); break;
             case HEURISTIC_AI : gamecore.getPlayers().push_back(
-                std::make_unique<state::heuristicAI>(initial_positions[given_placement][0],initial_positions[given_placement][1])); break;
-            case HARD_AI : /*gamecore.getPlayers().at(given_placement) =
-                std::make_unique<state::hardAI>(initial_positions[given_placement][0],initial_positions[given_placement][1]);*/ break;
+                std::make_unique<ai::heuristicAI>()); break;
+            case HARD_AI : gamecore.getPlayers().push_back(
+                std::make_unique<ai::hardAI>(initial_positions[given_placement][0],initial_positions[given_placement][1])); break;
             //To cancel given_placement
             case NONE : given_placement --; break;
         }
@@ -55,3 +57,4 @@ void setEntitiesCOMMAND::exec () {
         gamecore.advanceTurn();
     }
 }
+*/

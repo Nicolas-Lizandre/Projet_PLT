@@ -15,25 +15,33 @@
 #include <utility>
 #include <ctime>
 #include <fstream>
-#include <sstream>
 #include <json/json.h>
 #include <random>
 
 using namespace state;
 
-state::Board::Board(): playground{}, masterplate{} {
+#define BOARD_SIZE 7
+#define FIRST_COLUMN 0
+#define FIRST_LINE 0
+#define SECOND_LINE 1
+#define SECOND_COLUMN 1
+#define THIRD_LINE 2
+#define THIRD_COLUMN 2
+#define FOURTH_LINE 3
+#define FOURTH_COLUMN 3
+#define FIFTH_LINE 4
+#define FIFTH_COLUMN 4
+#define SIXTH_LINE 5
+#define SIXTH_COLUMN 5
+#define LAST_COLUMN 6
+#define LAST_LINE 6
+
+Board::Board(): playground{}, masterplate{} {
     this->shuffle();
 }
 
 
-bool state::Board::verifyInsertValidity(int i, int j) {
-     int legal_inserts[12][2] = {
-        {0, 1}, {0, 3}, {0, 5},
-        {6, 1}, {6, 3}, {6, 5},
-        {1, 0}, {3, 0}, {5, 0},
-        {1, 6}, {3, 6}, {5, 6}
-    };
-
+bool Board::verifyInsertValidity(int i, int j) {
     for ( auto& pos : legal_inserts) {
         if (pos[0] == i && pos[1] == j) {
             return true;
@@ -42,62 +50,56 @@ bool state::Board::verifyInsertValidity(int i, int j) {
     return false;
 }
 
-bool state::Board::insertPlate(int i, int j) {
-    if (verifyInsertValidity(i,j)) {
-        auto tempPlate = std::move(masterplate);
-        switch (i) {
-            case 0:
-                masterplate = std::move(playground[6][j]);
-                for (int l = 6; l > 0; --l) {
-                    playground[l][j] = std::move(playground[l - 1][j]);
-                }
-                playground[0][j] = std::move(tempPlate);
-                return true;
+bool Board::insertPlate(int i, int j) {
+    auto tempPlate = std::move(masterplate);
+    switch (i) {
+        case FIRST_LINE:
+            masterplate = std::move(playground[LAST_LINE][j]);
+            for (int l = FIRST_LINE; l < LAST_LINE; l++) {
+                playground[LAST_LINE-l][j] = std::move(playground[LAST_LINE-(l+1)][j]);
+            }
+            playground[FIRST_LINE][j] = std::move(tempPlate);
+            return true;
 
-            case 6:
-                masterplate = std::move(playground[0][j]);
-                for (int l = 0;  l<6 ; l++) {
-                    playground[l][j] = std::move(playground[l + 1][j]);
-                }
-                playground[6][j]=std::move(tempPlate);
-                return true;
-        }
-
-        switch (j) {
-            case 0:
-                masterplate = std::move(playground[i][6]);
-                for (int l = 6;  l>0 ; l--) {
-                    playground[i][l] = std::move(playground[i][l-1]);
-                }
-                playground[i][0]=std::move(tempPlate);
-                return true;
-
-            case 6:
-                masterplate = std::move(playground[i][0]);
-                for (int l = 0;  l<6 ; l++) {
-                    playground[i][l] = std::move(playground[i][l+1]);
-                }
-                playground[i][6]=std::move(tempPlate);
-                return true;
-        }
+        case LAST_LINE:
+            masterplate = std::move(playground[0][j]);
+            for (int l = FIRST_LINE;  l< LAST_LINE ; l++) {
+                playground[l][j] = std::move(playground[l + 1][j]);
+            }
+            playground[LAST_LINE][j]=std::move(tempPlate);
+            return true;
     }
+
+    switch (j) {
+        case FIRST_COLUMN:
+            masterplate = std::move(playground[i][LAST_COLUMN]);
+            for (int l = FIRST_COLUMN;  l<LAST_COLUMN ; l++) {
+                playground[i][LAST_COLUMN-l] = std::move(playground[i][LAST_COLUMN-(l+1)]);
+            }
+            playground[i][FIRST_COLUMN]=std::move(tempPlate);
+            return true;
+
+        case LAST_COLUMN:
+            masterplate = std::move(playground[i][FIRST_COLUMN]);
+            for (int l = FIRST_COLUMN;  l<LAST_COLUMN ; l++) {
+                playground[i][l] = std::move(playground[i][l+1]);
+            }
+            playground[i][LAST_COLUMN]=std::move(tempPlate);
+            return true;
+        }
     return false;
 }
 
-
-void state::Board::turnMasterplate(){
+void Board::turnMasterplate(){
     masterplate->turnPlate();
 }
-
-
-
 
 
 void Board::displayMasterplate() {
     masterplate->display();
 }
 
-void state::Board::display(
+void Board::display(
     const std::vector<std::array<int, 2>>& reachable,
     const std::vector<std::array<int, 2>>& playerPositions, Treasure expected) {
         const char* reset = "\033[0m";
@@ -109,21 +111,21 @@ void state::Board::display(
     };
 
     std::cout << "\n     ";
-    for (int j = 0; j < 7; ++j) {
+    for (int j = 0; j <= LAST_COLUMN; ++j) {
         std::cout << j << "   ";
     }
     std::cout << '\n';
 
-    for (int i = 0; i < 7; ++i) {
+    for (int i = 0; i <= LAST_LINE; ++i) {
         std::cout << " " << i << "  ";
-        for (int j = 0; j < 7; ++j) {
+        for (int j = 0; j <= LAST_COLUMN; ++j) {
             const std::array<int, 2> position = {i, j};
             Plate* plate = playground[i][j].get();
             const bool isReachable =
                 std::find(reachable.begin(), reachable.end(), position) !=
                 reachable.end();
             const bool isObjective =
-                expected != Treasure::NONE && plate &&
+                expected != NONE && plate &&
                 plate->hasTreasure(expected);
             const char* color = isObjective ? treasureColor :
                 (isReachable ? reachableColor : reset);
@@ -156,40 +158,11 @@ void state::Board::display(
     std::cout << reachableColor << " Case atteignable " << reset << '\n';
 }
 
-/*void state::Board::createPlayground() {
-    for (auto& row : playground) {
-        for (auto& plate : row) {
-            plate = std::make_unique<state::L>();
-            plate->setTreasure(Treasure::NONE);
-        }
-    }
-    masterplate = std::make_unique<state::T>();
-    masterplate->setTreasure(Treasure::NONE);
 
-    std::vector<std::array<int, 2>> treasurePositions;
-    for (int i = 0; i < 7; ++i) {
-        for (int j = 0; j < 7; ++j) {
-            const bool isCorner =
-                (i == 0 || i == 6) && (j == 0 || j == 6);
-            if (!isCorner) {
-                treasurePositions.push_back({i, j});
-            }
-        }
-    }
-
-    std::mt19937 generator(std::random_device{}());
-    std::shuffle(treasurePositions.begin(), treasurePositions.end(), generator);
-    for (int id = 1; id <= static_cast<int>(Treasure::GEM); ++id) {
-        const auto& position = treasurePositions[id - 1];
-        playground[position[0]][position[1]]->setTreasure(
-            static_cast<Treasure>(id));
-    }
-}*/
-
-std::vector<std::array<int, 2>> state::Board::searchPath(int i, int j){
+std::vector<std::array<int, 2>> Board::searchPath(int i, int j){
     std::vector<std::array<int, 2>> reachable;
 
-    if (i < 0 || i >= 7 || j < 0 || j >= 7) return reachable;
+    if (i < FIRST_LINE || i > LAST_LINE || j < FIRST_COLUMN || j > LAST_COLUMN) return reachable;
 
     if (!playground[i][j]) return reachable;
 
@@ -208,7 +181,7 @@ std::vector<std::array<int, 2>> state::Board::searchPath(int i, int j){
         }
     };
 
-    bool visited[7][7] = {};
+    bool visited[BOARD_SIZE][BOARD_SIZE] = {};
     std::queue<std::array<int, 2>> file;
 
     visited[i][j] = true;
@@ -223,7 +196,7 @@ std::vector<std::array<int, 2>> state::Board::searchPath(int i, int j){
             int ni = courante[0] + di[dir];
             int nj = courante[1] + dj[dir];
 
-            if (ni < 0 || ni >= 7 || nj < 0 || nj >= 7) continue;
+            if (ni < FIRST_LINE || ni > LAST_LINE || nj < FIRST_COLUMN || nj > LAST_COLUMN) continue;
             if (visited[ni][nj]) continue;
 
             if (isOpen(courante[0], courante[1], dir) &&
@@ -236,8 +209,8 @@ std::vector<std::array<int, 2>> state::Board::searchPath(int i, int j){
     return reachable;
 }
 
-bool state::Board::hasTreasureAt(int i, int j, Treasure expected) const{
-    if (i < 0 || i >= 7 || j < 0 || j >= 7 || !playground[i][j]) {
+bool Board::hasTreasureAt(int i, int j, Treasure expected) const{
+    if (i < FIRST_LINE || i > LAST_LINE || j < FIRST_COLUMN || j > LAST_COLUMN || !playground[i][j]) {
         return false;
     }
     return playground[i][j]->hasTreasure(expected);
@@ -281,13 +254,13 @@ static std::unique_ptr<Plate> fromJson(const Json::Value& SavedPlate) {
     return plate;
 }
 
-void state::Board::save(std::string name) {
+void Board::save(std::string name) {
     if (name.empty()) {
         name = defaultFilename();
     }
     Json::Value root;
-    for (int i = 0; i < 7; ++i) {
-        for (int j = 0; j < 7; ++j) {
+    for (int i = FIRST_LINE; i <= LAST_LINE; ++i) {
+        for (int j = FIRST_COLUMN; j <= LAST_COLUMN; ++j) {
             if (playground[i][j]) {
                 root["playground"][i][j] = toJson(*playground[i][j]);
             }
@@ -307,7 +280,7 @@ void state::Board::save(std::string name) {
     file << root.toStyledString();
 }
 
-void state::Board::load(std::string path) {
+void Board::load(std::string path) {
     // Implementation for loading the board from a file
     std::ifstream file(path);
     if (!file.is_open()) {
@@ -321,8 +294,8 @@ void state::Board::load(std::string path) {
         std::cerr << "Error parsing JSON from file: " << errors << std::endl;
         return;
     }
-    for(int i = 0; i < 7; ++i) {
-        for(int j = 0; j < 7; ++j) {
+    for(int i = FIRST_LINE; i <= LAST_LINE; ++i) {
+        for(int j = FIRST_COLUMN; j <= LAST_COLUMN; ++j) {
             if (LoadedBoard["playground"][i][j].isObject()) {
                 playground[i][j] = fromJson(LoadedBoard["playground"][i][j]);
             }
@@ -338,7 +311,7 @@ void state::Board::load(std::string path) {
     }
 }
 
-void state::Board::shuffle() {
+void Board::shuffle() {
     int num_I = 13;
     int num_T = 6;
     int num_L = 15;
@@ -352,54 +325,54 @@ void state::Board::shuffle() {
     int rotation = 0;
 
     // Corners
-    playground.at(0).at(0) = std::make_unique<state::L>();
-    playground.at(0).at(0)->turnPlate();
+    playground.at(FIRST_LINE).at(FIRST_COLUMN) = std::make_unique<L>();
+    playground.at(FIRST_LINE).at(FIRST_COLUMN)->turnPlate();
 
-    playground.at(0).at(6) = std::make_unique<state::L>();
-    playground.at(0).at(6)->turnPlate();
-    playground.at(0).at(6)->turnPlate();
+    playground.at(FIRST_LINE).at(LAST_COLUMN) = std::make_unique<L>();
+    playground.at(FIRST_LINE).at(LAST_COLUMN)->turnPlate();
+    playground.at(FIRST_LINE).at(LAST_COLUMN)->turnPlate();
 
-    playground.at(6).at(0) = std::make_unique<state::L>();
+    playground.at(LAST_LINE).at(FIRST_COLUMN) = std::make_unique<L>();
 
-    playground.at(6).at(6) = std::make_unique<state::L>();
+    playground.at(LAST_LINE).at(LAST_COLUMN) = std::make_unique<L>();
     for (int k = 0; k < 3; ++k) {
-        playground.at(6).at(6)->turnPlate();
+        playground.at(LAST_LINE).at(LAST_COLUMN)->turnPlate();
     }
     // Top, bottom edges
     for (auto j : { 2, 4}) {
-        playground.at(0).at(j) = std::make_unique<state::T>();
-        playground.at(6).at(j) = std::make_unique<state::T>();
+        playground.at(FIRST_LINE).at(j) = std::make_unique<T>();
+        playground.at(LAST_LINE).at(j) = std::make_unique<T>();
         for(int k = 0; k < 2; ++k) {
-            playground.at(6).at(j)->turnPlate();
+            playground.at(LAST_LINE).at(j)->turnPlate();
         }
     }
 
     // Left and right edges
     for (auto i : {2, 4}) {
-        playground.at(i).at(0) = std::make_unique<state::T>();
+        playground.at(i).at(FIRST_COLUMN) = std::make_unique<T>();
         for(int k = 0; k < 3; ++k) {
-            playground.at(i).at(0)->turnPlate();
+            playground.at(i).at(FIRST_COLUMN)->turnPlate();
         }
-        playground.at(i).at(6) = std::make_unique<state::T>();
-        playground.at(i).at(6)->turnPlate();
+        playground.at(i).at(LAST_COLUMN) = std::make_unique<T>();
+        playground.at(i).at(LAST_COLUMN)->turnPlate();
     }
 
     //Center
-    playground.at(2).at(4) = std::make_unique<state::T>();
-    playground.at(4).at(4) = std::make_unique<state::T>();
-    playground.at(4).at(4)->turnPlate();
-    playground.at(4).at(2) = std::make_unique<state::T>();
+    playground.at(THIRD_LINE).at(FIFTH_COLUMN) = std::make_unique<T>();
+    playground.at(FIFTH_LINE).at(FIFTH_COLUMN) = std::make_unique<T>();
+    playground.at(FIFTH_LINE).at(FIFTH_COLUMN)->turnPlate();
+    playground.at(FIFTH_LINE).at(THIRD_COLUMN) = std::make_unique<T>();
     for(int k = 0; k < 2; ++k) {
-        playground.at(4).at(2)->turnPlate();
+        playground.at(FIFTH_LINE).at(THIRD_COLUMN)->turnPlate();
     }
-    playground.at(2).at(2) = std::make_unique<state::T>();
+    playground.at(THIRD_LINE).at(THIRD_COLUMN) = std::make_unique<T>();
     for(int k = 0; k < 3; ++k) {
-        playground.at(2).at(2)->turnPlate();
+        playground.at(THIRD_LINE).at(THIRD_COLUMN)->turnPlate();
     }
 
 
-    for(int i = 0; i < 7; ++i) {
-        for(int j = 0; j < 7; ++j) {
+    for(int i = FIRST_LINE; i <= LAST_LINE; ++i) {
+        for(int j = FIRST_COLUMN; j <= LAST_COLUMN; ++j) {
             if (!playground.at(i).at(j)) {
                 std::uniform_int_distribution<int> rotationDistribution(0, 3); // uniform distribution for rotation
                 rotation = rotationDistribution(generator);
@@ -446,12 +419,12 @@ void state::Board::shuffle() {
 
     std::vector<std::array<int, 2>> treasurePositions;
 
-    for (int i = 0; i < 7; ++i) {
-        for (int j = 0; j < 7; ++j) {
+    for (int i = FIRST_LINE; i <= LAST_LINE; ++i) {
+        for (int j = FIRST_COLUMN; j <= LAST_COLUMN; ++j) {
             playground.at(i).at(j)->setTreasure(NONE);
 
             const bool isCorner =
-                (i == 0 || i == 6) && (j == 0 || j == 6);
+                (i == FIRST_LINE || i == LAST_LINE) && (j == FIRST_COLUMN || j == LAST_COLUMN);
 
             if (!isCorner) {
                 treasurePositions.push_back({i, j});
@@ -489,8 +462,8 @@ std::array<int, 2> Board::findTreasure(Treasure treasure) {
     if (masterplate->hasTreasure(treasure)) {
         return {-1,-1};
     }
-    for (int i = 0; i < 7; ++i) {
-        for (int j = 0; j < 7; ++j) {
+    for (int i = FIRST_LINE; i <= LAST_LINE; ++i) {
+        for (int j = FIRST_COLUMN; j <= LAST_COLUMN; ++j) {
             if (playground[i][j]->hasTreasure(treasure)) {
                 return {i,j};
             }
@@ -499,8 +472,8 @@ std::array<int, 2> Board::findTreasure(Treasure treasure) {
 }
 
 Board::Board(Board& other) {
-    for (int i = 0; i < 7; i++) {
-        for (int j = 0; j < 7; j++) {
+    for (int i = FIRST_LINE; i <= LAST_LINE; i++) {
+        for (int j = FIRST_COLUMN; j <= LAST_COLUMN; j++) {
             playground[i][j] = std::make_unique<Plate>(*other.playground[i][j]);
 
         }
