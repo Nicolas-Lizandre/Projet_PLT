@@ -24,7 +24,7 @@ setEntitiesCOMMAND::setEntitiesCOMMAND (std::array<EntityQUERIED,4> demand_entit
 Command(gamecore), demand_entity_list(demand_entity_list) {
 }
 
-//HARD AI not implemented !!!!!!!!!!!!
+//Could either be implemented in setEnties of Engine OR include the setEnties - To rework
 void setEntitiesCOMMAND::exec () {
     std::vector<std::shared_ptr<state::Player>> & players = gamecore.getPlayers();
     //This is added for making Terminal and Mine version compatible

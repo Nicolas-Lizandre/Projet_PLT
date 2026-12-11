@@ -23,10 +23,10 @@ int main()
     // Window
     GameWithRender game;
     game.run();
-
+/*
     // Console
     Game game1= Game();
-    game1.run();
+    game1.run();*/
 
     return 0;
 

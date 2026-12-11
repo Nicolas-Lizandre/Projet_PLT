@@ -145,7 +145,7 @@ void client::Game::run() {
             mov = players[PlayerTurn]->chooseMovement(atteignables,state);
         }
         else {
-            mov= ai_list[PlayerTurn]->chooseMovement(atteignables,state);
+            mov = ai_list[PlayerTurn]->chooseMovement(atteignables,state);
         }
 
         if (state.verifyMovementValidity(mov[0], mov[1], atteignables)) {

@@ -12,7 +12,7 @@
 
 using namespace state;
 
-State::State(std::mutex & mutex): mutex(mutex), board{}, players{} {
+State::State(std::mutex & mutex): mutex(mutex), board(Board()), players({std::shared_ptr<Player>()}) {
 
 }
 

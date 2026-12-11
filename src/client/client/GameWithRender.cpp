@@ -16,7 +16,7 @@ using namespace client;
 bool running = false;
 
 GameWithRender::GameWithRender() :
-gamecore(state::State(mutex)), engine(engine::Engine(mutex,running)), render(render::Render(gamecore,engine,mutex)) {
+gamecore(state::State(mutex)), engine(engine::Engine(mutex,running,gamecore)), render(render::Render(gamecore,engine,mutex)) {
     gamecore.getBoard().shuffle();
 }
 

@@ -32,7 +32,8 @@ VictoryScreen::VictoryScreen(sf::RenderWindow & window, state::State & gamecore)
     int winner_player_id=-1;
     for(int i = 0; i < gamecore.getPlayers().size(); i++) {
         if(gamecore.getPlayers()[i]->getTreasureIndex() ==
-            static_cast<int>(state::State::TOTAL_AMOUNT_OF_TREASURES/gamecore.getPlayers().size())) {
+            static_cast<int>(state::State::TOTAL_AMOUNT_OF_TREASURES/gamecore.getPlayers().size())
+            && gamecore.getPlayers().at(i)->getStarting_position() == gamecore.getPlayers().at(i)->getPosition()) {
             // the 24 treasures are dealt for each player for the same amount
             winner_player_id = i;
         }
