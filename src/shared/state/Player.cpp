@@ -9,19 +9,21 @@
 #include <ostream>
 
 using namespace std;
+using namespace state;
 
-state::Player::Player(int i, int j): Entity(i,j) {
+
+Player::Player(int i, int j){
     position[0]=i;
     position[1]=j;
     starting_position[0]=i;
     starting_position[1]=j;
     }
 
-std::array<int, 2> state::Player::chooseInsert(State &state) {
+array<int, 2> Player::chooseInsert(State &state) {
     auto &board = state.getBoard();
     bool temp = true;
     string s;
-    std::array<int, 2> mov;
+    array<int, 2> mov;
     while (temp) {
         cout << " Masterplate: ";
         board.displayMasterplate();
@@ -49,7 +51,7 @@ std::array<int, 2> state::Player::chooseInsert(State &state) {
     return mov;
 }
 
-std::array<int, 2> state::Player::chooseMovement(std::vector<std::array<int, 2> > reachable, State &state) {
+array<int, 2> Player::chooseMovement(std::vector<std::array<int, 2> > reachable, State &state) {
     string s;
     std::array<int, 2> mov;
 
@@ -66,6 +68,49 @@ std::array<int, 2> state::Player::chooseMovement(std::vector<std::array<int, 2> 
     return mov;
 }
 
-std::unique_ptr<state::Entity> state::Player::clone() {
+std::unique_ptr<Player> Player::clone() {
     return std::make_unique<Player>(*this);
+}
+
+
+void Player::move(int i, int j) {
+    position[0]=i;
+    position[1]=j;
+}
+
+const std::array<int, 2> &Player::getStarting_position() const {
+    return starting_position;
+}
+
+
+std::array<int, 2> Player::getPosition () {
+    return position;
+}
+
+Treasure Player::getCurrentTreasure() const {
+    if (treasure_index >= static_cast<int>(treasure_list.size())) {
+        return NONE;
+    }
+
+    return treasure_list[treasure_index];
+}
+
+int Player::getTreasureIndex () {
+    return treasure_index;
+}
+
+std::vector<Treasure> Player::getTreasureList() {
+    return treasure_list;
+}
+
+void Player::setTreasureList(const std::vector<Treasure> & treasures)
+{
+    treasure_list = treasures;
+    treasure_index = 0;
+}
+
+void Player::advanceTreasure() {
+    if (treasure_index < static_cast<int>(treasure_list.size())) {
+        ++treasure_index;
+    }
 }

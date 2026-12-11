@@ -20,13 +20,13 @@ using namespace client;
 
 int main()
 {
-    // //Morceau de code Lizandre
+    // Window
     GameWithRender game;
     game.run();
-
-    //Morceau de code de Fayçal
-    client::Game game1= client::Game();
-    game1.run();
+/*
+    // Console
+    Game game1= Game();
+    game1.run();*/
 
     return 0;
 

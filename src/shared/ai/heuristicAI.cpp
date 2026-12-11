@@ -6,27 +6,24 @@
 #include <iostream>
 #include <ostream>
 #include <random>
+#include <limits>
 
 using namespace std;
+using namespace state;
 
-state::heuristicAI::heuristicAI(int i, int j): Entity(i,j) {
-    position[0]=i;
-    position[1]=j;
-    starting_position[0]=i;
-    starting_position[1]=j;
+ai::heuristicAI::heuristicAI() {
 }
-std::array<int, 2> state::heuristicAI::chooseInsert(State &state) {
-    int minDistance = 1000;
+
+std::array<int, 2> ai::heuristicAI::chooseInsert(State &state) {
+    int minDistance = std::numeric_limits<int>::max();
+    printf("%d",minDistance);
     int distance;
     int rotation;
     array<int, 2> insert;
-    vector<std::array<int, 2>> legal_inserts = {
-        {0, 1}, {0, 3}, {0, 5},
-        {6, 1}, {6, 3}, {6, 5},
-        {1, 0}, {3, 0}, {5, 0},
-        {1, 6}, {3, 6}, {5, 6}
-    };
-    for ( array<int, 2> potentialinsert : legal_inserts) {
+    auto player = state.getPlayers()[state.getCurrentPlayer()];
+    auto treasure_index = player->getTreasureIndex();
+    auto treasure_list = player->getTreasureList();
+    for ( array<int, 2> potentialinsert : state.getBoard().legal_inserts) {
         for (int i=0; i<4; i++) {
             State tempstate = state;
             for (int j = 0; j < i; j++) {
@@ -35,17 +32,17 @@ std::array<int, 2> state::heuristicAI::chooseInsert(State &state) {
             tempstate.applyInsertion(potentialinsert[0],potentialinsert[1]);
             Board &tempboard = tempstate.getBoard();
             array<int, 2> target;
-            auto &tempplayers = tempstate.getPlayers();
+            auto tempplayer = tempstate.getPlayers()[tempstate.getCurrentPlayer()];
             if (treasure_index <= treasure_list.size() -1) {
                 target = tempboard.findTreasure(treasure_list[treasure_index]);
             }
             else {
-                target = tempplayers[state.getCurrentPlayer()]->getStarting_position();
+                target = tempplayer->getStarting_position();
             }
             if (target[0] == -1 && target[1] == -1) {
                 continue;
             }
-            auto playerposition = tempplayers[state.getCurrentPlayer()]->getPosition();
+            auto playerposition = tempplayer->getPosition();
             vector<array<int, 2>> reachable =tempboard.searchPath(playerposition[0], playerposition[1]);
             for (array<int, 2> pos : reachable) {
                 distance = abs(pos[0]-target[0])+abs(pos[1]-target[1]);
@@ -57,8 +54,6 @@ std::array<int, 2> state::heuristicAI::chooseInsert(State &state) {
                     insert = potentialinsert;
                 }
             }
-
-
         }
     }
     Board &board = state.getBoard();
@@ -67,11 +62,12 @@ std::array<int, 2> state::heuristicAI::chooseInsert(State &state) {
     }
     cout<< "insert choisi:"<< insert[0]<< " " <<insert[1] << endl;
     return insert;
-
 }
 
-std::array<int, 2> state::heuristicAI::chooseMovement(std::vector<std::array<int, 2> > reachable, State &state) {
-    if (bestMovement[0] != position[0] || bestMovement[1] != position[1] ) {
+std::array<int, 2> ai::heuristicAI::chooseMovement(std::vector<std::array<int, 2> > reachable, State &state) {
+    auto player = state.getPlayers()[state.getCurrentPlayer()];
+    auto position = player->getPosition();
+    if (bestMovement[0] != position[0] || bestMovement[1] != position[1] ) {  // to prevent the AI from getting stuck, it will move randomly if its best move is to stay on the same plate
         return bestMovement;
     }
     std::array<int, 2> mov;
@@ -84,6 +80,3 @@ std::array<int, 2> state::heuristicAI::chooseMovement(std::vector<std::array<int
     return mov;
 }
 
-std::unique_ptr<state::Entity> state::heuristicAI::clone() {
-    return std::make_unique<heuristicAI>(*this);
-}
