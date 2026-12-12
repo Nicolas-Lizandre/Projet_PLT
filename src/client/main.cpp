@@ -23,13 +23,16 @@ int main()
     // Window
     GameWithRender game;
     game.run();
-/*
+
     // Console
     Game game1= Game();
-    game1.run();*/
+    game1.run();
+
+    // Console with Engine
+    Game game2= Game();
+    game2.runWithEngine();
 
     return 0;
-
 }
 
 // LCOV_EXCL_END

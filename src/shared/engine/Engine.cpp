@@ -42,7 +42,7 @@ void Engine::exeAll () { //Should be way more reduced
     std::shared_ptr<state::Player> & player = gamecore.getPlayers().at(current_player);
     //AIs could be static methods
 
-    //needed because handle event (which has the victory Screen) is only called by an human event else the AI does whatever
+    //needed because handle event (which has the victory Screen) is only called by "a human event" else the AI does whatever
     if (gamecore.getPlayers().size() >= 2) {
         if(player->getTreasureIndex() == static_cast<int>(state::State::TOTAL_AMOUNT_OF_TREASURES/entity_list.size())
                     && player->getStarting_position() == player->getPosition()) {
@@ -78,7 +78,6 @@ void Engine::add (std::unique_ptr<Command> command) {
 void Engine::run() {
     while(running) {
         //if the first player is a CPU - we need to do an advance turn immediately
-
         std::unique_lock<std::mutex> lock(mutex);
         exeAll(); //Needs protection
         lock.unlock();
