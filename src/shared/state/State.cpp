@@ -12,6 +12,14 @@
 
 using namespace state;
 
+#define BOARD_SIZE 7
+#define FIRST_COLUMN 0
+#define FIRST_LINE 0
+#define LAST_COLUMN 6
+#define LAST_LINE 6
+#define STEP_FORWARD 1
+#define STEP_BACKWARD (BOARD_SIZE - 1)
+
 State::State(std::mutex & mutex): mutex(mutex), board(Board()), players({std::shared_ptr<Player>()}) {
 
 }

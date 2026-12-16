@@ -15,24 +15,22 @@
 using namespace render;
 
 #define MAX_PLAYERS 4
-inline const std::array<sf::Vector2f, 4> toogle_positions =
+inline constexpr std::array<sf::Vector2f, 4> toogle_positions =
     {sf::Vector2f(300.f, 100.f),
     sf::Vector2f(300.f, 200.f),
     sf::Vector2f(300.f, 300.f),
     sf::Vector2f(300.f, 400.f)};
 
 GameModeScreen::GameModeScreen (sf::RenderWindow & window, state::State & gamecore, engine::Engine & engine) :
-ScreenState(window), gamecore(gamecore), engine(engine) {
+ScreenState(window), gamecore(gamecore), engine(engine), toogle_list({engine::NONE, engine::NONE, engine::NONE, engine::NONE}) {
     std::cout << "Created GameModeScreen" << std::endl;
-
-    toogle_list = {engine::NONE, engine::NONE, engine::NONE, engine::NONE};
 
     //Background (red-yellow gradient)
     addCompleteSprite("../assets/Background_LABYRINTHE.png",
                       {0, 0}, {1.f, 1.f}, true);
     // Start Button Sprite
     addCompleteSprite("../assets/StartButtonSprite.png",
-                      {240, 500}, {2.1f, 1.0f}, true);
+                      {240, 500}, {2.1f, 1.0f}, true,"StartButtonSprite");
 
     //Toogle Player Type (reuse - StartButtonSprite)
     addCompleteSprite("../assets/StartButtonSprite.png",
@@ -87,27 +85,26 @@ void GameModeScreen::handleEvents (sf::Event & event) {
                     }
                 }
 
-            }
 
-
-
-            if (mousePos.x >240 && mousePos.y > 500 && mousePos.x < 555 && mousePos.y < 566) {
-                //Intern method count number entity - to do
-                int found = 0;
-                for (engine::EntityQUERIED e : toogle_list){
-                    if (e != engine::NONE){++found;}
-
-                }
-                if (found >= 2){ // ">=" will prevent impossible Game with 1 or 0 entity
-                    //engine.add(std::make_unique<engine::setEntitiesCOMMAND>(toogle_list,gamecore)); //Need to be done at the same time so either one command or an init
-                    engine.setEntityList(toogle_list); // Should have it's own command but it would change too much command - it's an exeption
-                    demand_screen_change = GAMESCREEN;
-                    gamecore.setCurrentPlayer(0); // Needed because player0 starts
-                }
-                else {
-                    std::cout << "Pas implémenté !!" << std::endl;
-                }
+                if (complete_sprite.name_id == "StartButtonSprite") {
+                    if(complete_sprite.sprite->getGlobalBounds().contains(mousePos)) {
+                        //Intern method count number entity - to do
+                        int found = 0;
+                        for (engine::EntityQUERIED e : toogle_list){
+                            if (e != engine::NONE){++found;}
+                        }
+                        if (found >= 2){ // ">=" will prevent impossible Game with 1 or 0 entity
+                            //engine.add(std::make_unique<engine::setEntitiesCOMMAND>(toogle_list,gamecore)); //Need to be done at the same time so either one command or an init
+                            engine.setEntityList(toogle_list); // Should have it's own command but it would change too much command - it's an exeption
+                            demand_screen_change = GAMESCREEN;
+                            gamecore.setCurrentPlayer(0); // Needed because player0 starts
+                        }
+                        else {
+                            std::cout << "Pas implémenté !!" << std::endl;
+                        }
+                    }
                 //screen->set_current_screen_state(std::make_unique<GameModeScreen>(screen));
+                }
             }
         }
     }

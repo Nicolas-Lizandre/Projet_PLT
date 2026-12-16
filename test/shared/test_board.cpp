@@ -184,8 +184,8 @@ BOOST_AUTO_TEST_CASE(Test_Board_Each_Treasure_Appears_Once)
 {
     Board board;
 
-    for (int id = static_cast<int>(Treasure::DRAGON);
-         id <= static_cast<int>(Treasure::GEM); ++id) {
+    for (int id = static_cast<int>(Treasure::BAT);
+         id <= static_cast<int>(Treasure::UNICORN); ++id) {
         const Treasure tresor = static_cast<Treasure>(id);
         int occurrences = 0;
 
@@ -207,8 +207,8 @@ BOOST_AUTO_TEST_CASE(Test_Board_Corners_And_Spare_Start_Without_Treasure)
     Board board;
     const Plate tuileLibre = board.getMasterplate();
 
-    for (int id = static_cast<int>(Treasure::DRAGON);
-         id <= static_cast<int>(Treasure::GEM); ++id) {
+    for (int id = static_cast<int>(Treasure::BAT);
+         id <= static_cast<int>(Treasure::UNICORN); ++id) {
         const Treasure tresor = static_cast<Treasure>(id);
 
         BOOST_CHECK(!board.hasTreasureAt(0, 0, tresor));
