@@ -230,6 +230,7 @@ static Json::Value toJson(const Plate& plate) {
     value["south"] = plate.getSouth();
     value["east"] = plate.getEast();
     value["west"] = plate.getWest();
+    value["treasure"] = static_cast<int>(plate.getTreasure());
     return value;
 }
 
@@ -251,6 +252,7 @@ static std::unique_ptr<Plate> fromJson(const Json::Value& SavedPlate) {
     for (int k =0; k < 4 && (plate->getNorth() != SavedPlate["north"].asBool() || plate->getEast() != SavedPlate["east"].asBool() || plate->getSouth() != SavedPlate["south"].asBool() || plate->getWest() != SavedPlate["west"].asBool()); k++) {
             plate->turnPlate();
         }
+    plate->setTreasure(static_cast<Treasure>(SavedPlate["treasure"].asInt()));
     return plate;
 }
 

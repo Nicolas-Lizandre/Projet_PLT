@@ -19,7 +19,10 @@ target_include_directories(${lib_server_target} PUBLIC
 #  ${MHD_LIBRARY}
 #  $<TARGET_NAME:shared_static>
 #  )
-target_link_libraries(${lib_server_target} PUBLIC Boost::json)
+target_link_libraries(${lib_server_target} PUBLIC 
+Boost::json
+$<TARGET_NAME:shared_static>
+)
 
 # Compile "server" executable
 set(server_target server)

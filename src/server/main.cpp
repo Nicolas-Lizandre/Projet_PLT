@@ -2,6 +2,7 @@
 #include "server/ServicesManager.h"
 #include "server/UserDB.h"
 #include "server/UserService.h"
+#include "server/GameService.h"
 
 #include <cstdlib>
 #include <iostream>
@@ -26,6 +27,7 @@ int main(int argc, char* argv[])
     ServicesManager manager;
     // Done Question 6 : enregistrer une instance de UserService
     manager.registerService(std::make_unique<UserService>(userDB));
+    manager.registerService(std::make_unique<GameService>());
 
     try {
         HttpServer server(manager, address, port);
