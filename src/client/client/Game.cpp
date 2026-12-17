@@ -40,7 +40,7 @@ void client::Game::run() {
     state.getPlayers().clear();
     state.getPlayers().push_back(std::make_unique<Player>(0,0)); //Player0
     state.getPlayers().push_back(std::make_unique<Player>(6,6)); //Player1
-    std::array<int,2> Player_type={HARD,HARDER};
+    std::array<int,2> Player_type={EASY,NORMAL};
     std::vector<std::unique_ptr<AI>> ai_list;
     for (auto type: Player_type) {
         if (type==HUMAN) {
@@ -218,24 +218,20 @@ void client::Game::run() {
 }
 
 
-//This version is added to demonstrate how to use engine for the Console - don't hesitate to rewrite it yourself to undersand
+//This version is added to demonstrate how to use engine for the Console - don't hesitate to rewrite it yourself to understand
 
 void client::Game::runWithEngine() {
-    //Set up of board
+    state.setCurrentPlayer(0);
     Board &board = state.getBoard();
     board.shuffle();
 
-    //Set up of engine
-    //Here we will manually activate the CPU with exeAll and manually activate the human with directly the COMMAND
     std::mutex mutex;
-    bool running = true; //unused here
+    bool running = true;
     engine::Engine engine = engine::Engine(mutex,running,state);
-    engine.setEntityList({engine::HEURISTIC_AI,engine::EASY_AI,engine::EASY_AI}); //Players are set here ! (treasures are also dealt)
-
+    engine.setEntityList({engine::HEURISTIC_AI,engine::EASY_AI,engine::EASY_AI});
 
     std::vector<std::shared_ptr<Player>> players = state.getPlayers();
 
-    //Names set up for specifically the console
     auto treasureName = [](Treasure treasure) {
         constexpr array<const char*, NUMBER_OF_TYPES_OF_TREASURES> names = {
             "NONE", "BAT", "BEETLE", "BOOK", "CANDLEHOLDER",
@@ -247,7 +243,6 @@ void client::Game::runWithEngine() {
         return names[static_cast<int>(treasure)];
     };
 
-    //DRY
     auto getPositions = [&players]() {
         vector<array<int,2>> positions;
 
@@ -266,7 +261,7 @@ void client::Game::runWithEngine() {
 
         Treasure currentTreasure = player.getCurrentTreasure();
 
-        board.display({}, getPositions(), currentTreasure); //why display does not encapsulate the following couts ?
+        board.display({}, getPositions(), currentTreasure);
 
         cout << "Tresors obtenus : "
              << player.getTreasureIndex() << "/"
@@ -285,9 +280,6 @@ void client::Game::runWithEngine() {
                  << player.getStarting_position()[1] << ")." << endl;
         }
 
-        //here the human CANNOT add any command because we never use engine.add()
-        //However exeAll automatically detects if a player is a CPU - does its phase - then do advanceTurn (which shall not fail !)
-        //So this only line allow here to verify the player type and the behavior waited for
         engine.exeAll();
 
         while(state.getPhase() == INSERT_PIECE) {
@@ -321,7 +313,6 @@ void client::Game::runWithEngine() {
             mov[0] = s[0] - '0';
             mov[1] = s[1] - '0';
             engine::InsertPlateCOMMAND(mov[0],mov[1],state).exec();
-            //advanceTurn() inside the COMMAND
         }
 
         vector<array<int, 2>> reachable = state.getBoard().searchPath(player.getPosition()[0], player.getPosition()[1]);
