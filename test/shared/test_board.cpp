@@ -31,21 +31,21 @@ BOOST_AUTO_TEST_CASE(Test_Board_Insertion_Positions)
     Board board;
 
     for (int i = 1; i <= 5; i += 2) {
-        BOOST_CHECK(board.insertPlate(0, i));  // Bord du haut
-        BOOST_CHECK(board.insertPlate(i, 0));  // Bord de gauche
-        BOOST_CHECK(board.insertPlate(6, i));  // Bord du bas
-        BOOST_CHECK(board.insertPlate(i, 6));  // Bord de droite
+        BOOST_CHECK(board.insertPlate(0, i));  // Top edge
+        BOOST_CHECK(board.insertPlate(i, 0));  // Left edge
+        BOOST_CHECK(board.insertPlate(6, i));  // Bottom edge
+        BOOST_CHECK(board.insertPlate(i, 6));  // Right edge
     }
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_Insert_From_Top)
 {
     Board board;
-    auto& plateau = board.getPlayground();
+    auto& playground = board.getPlayground();
 
-    plateau[0][1]->setTreasure(Treasure::DRAGON);  // En haut de la colonne
-    plateau[1][1]->setTreasure(Treasure::NONE);    // Juste en dessous
-    plateau[6][1]->setTreasure(Treasure::GHOST);   // En bas de la colonne
+    playground[0][1]->setTreasure(Treasure::DRAGON);  // Top of the column
+    playground[1][1]->setTreasure(Treasure::NONE);    // Just below
+    playground[6][1]->setTreasure(Treasure::GHOST);   // Bottom of the column
 
     BOOST_CHECK(board.insertPlate(0, 1));
 
@@ -57,11 +57,11 @@ BOOST_AUTO_TEST_CASE(Test_Board_Insert_From_Top)
 BOOST_AUTO_TEST_CASE(Test_Board_Insert_From_Bottom)
 {
     Board board;
-    auto& plateau = board.getPlayground();
+    auto& playground = board.getPlayground();
 
-    plateau[6][3]->setTreasure(Treasure::DRAGON);
-    plateau[5][3]->setTreasure(Treasure::NONE);
-    plateau[0][3]->setTreasure(Treasure::GHOST);
+    playground[6][3]->setTreasure(Treasure::DRAGON);
+    playground[5][3]->setTreasure(Treasure::NONE);
+    playground[0][3]->setTreasure(Treasure::GHOST);
 
     BOOST_CHECK(board.insertPlate(6, 3));
 
@@ -73,11 +73,11 @@ BOOST_AUTO_TEST_CASE(Test_Board_Insert_From_Bottom)
 BOOST_AUTO_TEST_CASE(Test_Board_Insert_From_Left)
 {
     Board board;
-    auto& plateau = board.getPlayground();
+    auto& playground = board.getPlayground();
 
-    plateau[3][0]->setTreasure(Treasure::DRAGON);
-    plateau[3][1]->setTreasure(Treasure::NONE);
-    plateau[3][6]->setTreasure(Treasure::GHOST);
+    playground[3][0]->setTreasure(Treasure::DRAGON);
+    playground[3][1]->setTreasure(Treasure::NONE);
+    playground[3][6]->setTreasure(Treasure::GHOST);
 
     BOOST_CHECK(board.insertPlate(3, 0));
 
@@ -89,11 +89,11 @@ BOOST_AUTO_TEST_CASE(Test_Board_Insert_From_Left)
 BOOST_AUTO_TEST_CASE(Test_Board_Insert_From_Right)
 {
     Board board;
-    auto& plateau = board.getPlayground();
+    auto& playground = board.getPlayground();
 
-    plateau[3][6]->setTreasure(Treasure::DRAGON);
-    plateau[3][5]->setTreasure(Treasure::NONE);
-    plateau[3][0]->setTreasure(Treasure::GHOST);
+    playground[3][6]->setTreasure(Treasure::DRAGON);
+    playground[3][5]->setTreasure(Treasure::NONE);
+    playground[3][0]->setTreasure(Treasure::GHOST);
 
     BOOST_CHECK(board.insertPlate(3, 6));
 
@@ -107,10 +107,10 @@ BOOST_AUTO_TEST_CASE(Test_Board_Verify_Valid_Insertion)
     Board board;
 
     for (int i = 1; i <= 5; i += 2) {
-        BOOST_CHECK(board.verifyInsertValidity(0, i));  // Bord du haut
-        BOOST_CHECK(board.verifyInsertValidity(i, 0));  // Bord de gauche
-        BOOST_CHECK(board.verifyInsertValidity(6, i));  // Bord du bas
-        BOOST_CHECK(board.verifyInsertValidity(i, 6));  // Bord de droite
+        BOOST_CHECK(board.verifyInsertValidity(0, i));  // Top edge
+        BOOST_CHECK(board.verifyInsertValidity(i, 0));  // Left edge
+        BOOST_CHECK(board.verifyInsertValidity(6, i));  // Bottom edge
+        BOOST_CHECK(board.verifyInsertValidity(i, 6));  // Right edge
     }
 }
 
@@ -118,11 +118,11 @@ BOOST_AUTO_TEST_CASE(Test_Board_Verify_Invalid_Insertion)
 {
     Board board;
 
-    BOOST_CHECK(!board.verifyInsertValidity(0, 0));   // Coin
-    BOOST_CHECK(!board.verifyInsertValidity(0, 2));   // Indice pair sur le bord du haut
-    BOOST_CHECK(!board.verifyInsertValidity(3, 3));   // Centre du plateau
-    BOOST_CHECK(!board.verifyInsertValidity(-1, 3));  // Ligne hors de la grille
-    BOOST_CHECK(!board.verifyInsertValidity(3, 7));   // Colonne hors de la grille
+    BOOST_CHECK(!board.verifyInsertValidity(0, 0));   // Corner
+    BOOST_CHECK(!board.verifyInsertValidity(0, 2));   // Even index on the top edge
+    BOOST_CHECK(!board.verifyInsertValidity(3, 3));   // Center of the board
+    BOOST_CHECK(!board.verifyInsertValidity(-1, 3));  // Row outside the grid
+    BOOST_CHECK(!board.verifyInsertValidity(3, 7));   // Column outside the grid
 }
 
 
@@ -130,19 +130,19 @@ BOOST_AUTO_TEST_CASE(Test_Board_Verify_Invalid_Insertion)
 BOOST_AUTO_TEST_CASE(Test_Board_Turn_MasterPlate)
 {
     Board board;
-    auto& plateau = board.getPlayground();
+    auto& playground = board.getPlayground();
 
-    // L'insertion par le haut éjecte la tuile L placée en bas.
-    plateau[6][1] = std::make_unique<L>();
+    // Inserting from the top ejects the L plate placed at the bottom.
+    playground[6][1] = std::make_unique<L>();
     BOOST_REQUIRE(board.insertPlate(0, 1));
 
     board.turnMasterplate();
-    const Plate tuileLibre = board.getMasterplate();
+    const Plate sparePlate = board.getMasterplate();
 
-    BOOST_CHECK(!tuileLibre.getNorth());
-    BOOST_CHECK(tuileLibre.getEast());
-    BOOST_CHECK(tuileLibre.getSouth());
-    BOOST_CHECK(!tuileLibre.getWest());
+    BOOST_CHECK(!sparePlate.getNorth());
+    BOOST_CHECK(sparePlate.getEast());
+    BOOST_CHECK(sparePlate.getSouth());
+    BOOST_CHECK(!sparePlate.getWest());
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_SearchPath_Invalid_Start)
@@ -163,17 +163,17 @@ BOOST_AUTO_TEST_CASE(Test_Board_SearchPath_Invalid_Start)
 BOOST_AUTO_TEST_CASE(Test_Board_HasTreasureAt)
 {
     Board board;
-    auto& plateau = board.getPlayground();
+    auto& playground = board.getPlayground();
 
-    plateau[2][3]->setTreasure(Treasure::DRAGON);
+    playground[2][3]->setTreasure(Treasure::DRAGON);
     BOOST_CHECK(board.hasTreasureAt(2, 3, Treasure::DRAGON));
     BOOST_CHECK(!board.hasTreasureAt(2, 3, Treasure::GHOST));
 
-    plateau[2][3]->setTreasure(Treasure::NONE);
+    playground[2][3]->setTreasure(Treasure::NONE);
     BOOST_CHECK(!board.hasTreasureAt(2, 3, Treasure::DRAGON));
     BOOST_CHECK(!board.hasTreasureAt(2, 3, Treasure::NONE));
 
-    plateau[2][3].reset();
+    playground[2][3].reset();
     BOOST_CHECK(!board.hasTreasureAt(2, 3, Treasure::DRAGON));
 
     BOOST_CHECK(!board.hasTreasureAt(-1, 3, Treasure::DRAGON));
@@ -186,12 +186,12 @@ BOOST_AUTO_TEST_CASE(Test_Board_Each_Treasure_Appears_Once)
 
     for (int id = static_cast<int>(Treasure::BAT);
          id <= static_cast<int>(Treasure::UNICORN); ++id) {
-        const Treasure tresor = static_cast<Treasure>(id);
+        const Treasure treasure = static_cast<Treasure>(id);
         int occurrences = 0;
 
-        for (int ligne = 0; ligne < 7; ++ligne) {
-            for (int colonne = 0; colonne < 7; ++colonne) {
-                if (board.hasTreasureAt(ligne, colonne, tresor)) {
+        for (int row = 0; row < 7; ++row) {
+            for (int column = 0; column < 7; ++column) {
+                if (board.hasTreasureAt(row, column, treasure)) {
                     ++occurrences;
                 }
             }
@@ -205,34 +205,34 @@ BOOST_AUTO_TEST_CASE(Test_Board_Each_Treasure_Appears_Once)
 BOOST_AUTO_TEST_CASE(Test_Board_Corners_And_Spare_Start_Without_Treasure)
 {
     Board board;
-    const Plate tuileLibre = board.getMasterplate();
+    const Plate sparePlate = board.getMasterplate();
 
     for (int id = static_cast<int>(Treasure::BAT);
          id <= static_cast<int>(Treasure::UNICORN); ++id) {
-        const Treasure tresor = static_cast<Treasure>(id);
+        const Treasure treasure = static_cast<Treasure>(id);
 
-        BOOST_CHECK(!board.hasTreasureAt(0, 0, tresor));
-        BOOST_CHECK(!board.hasTreasureAt(0, 6, tresor));
-        BOOST_CHECK(!board.hasTreasureAt(6, 0, tresor));
-        BOOST_CHECK(!board.hasTreasureAt(6, 6, tresor));
-        BOOST_CHECK(!tuileLibre.hasTreasure(tresor));
+        BOOST_CHECK(!board.hasTreasureAt(0, 0, treasure));
+        BOOST_CHECK(!board.hasTreasureAt(0, 6, treasure));
+        BOOST_CHECK(!board.hasTreasureAt(6, 0, treasure));
+        BOOST_CHECK(!board.hasTreasureAt(6, 6, treasure));
+        BOOST_CHECK(!sparePlate.hasTreasure(treasure));
     }
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_findTreasure)
 {
     Board board;
-    auto& plateau = board.getPlayground();
+    auto& playground = board.getPlayground();
 
     const auto position = board.findTreasure(Treasure::DRAGON);
     BOOST_CHECK(board.hasTreasureAt(position[0], position[1], Treasure::DRAGON));
 
-    plateau[6][1]->setTreasure(Treasure::GHOST);  // En bas de la colonne
+    playground[6][1]->setTreasure(Treasure::GHOST);  // Bottom of the column
     BOOST_CHECK(board.insertPlate(0, 1));
 
-    const auto horsPlateau = board.findTreasure(Treasure::GHOST);
-    BOOST_CHECK(horsPlateau[0] == -1);
-    BOOST_CHECK(horsPlateau[1] == -1);
+    const auto offBoard = board.findTreasure(Treasure::GHOST);
+    BOOST_CHECK(offBoard[0] == -1);
+    BOOST_CHECK(offBoard[1] == -1);
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_Copy)
@@ -240,134 +240,134 @@ BOOST_AUTO_TEST_CASE(Test_Board_Copy)
     Board board;
     board.getPlayground()[2][3]->setTreasure(Treasure::DRAGON);
 
-    Board copie(board);
-    auto& plateauCopie = copie.getPlayground();
+    Board copy(board);
+    auto& copyPlayground = copy.getPlayground();
 
     for (int i = 0; i < 7; ++i) {
         for (int j = 0; j < 7; ++j) {
-            const auto& tuile = board.getPlayground()[i][j];
+            const auto& plate = board.getPlayground()[i][j];
 
-            BOOST_CHECK(plateauCopie[i][j]->getNorth() == tuile->getNorth());
-            BOOST_CHECK(plateauCopie[i][j]->getEast() == tuile->getEast());
-            BOOST_CHECK(plateauCopie[i][j]->getSouth() == tuile->getSouth());
-            BOOST_CHECK(plateauCopie[i][j]->getWest() == tuile->getWest());
-            BOOST_CHECK(plateauCopie[i][j]->getTreasure() == tuile->getTreasure());
+            BOOST_CHECK(copyPlayground[i][j]->getNorth() == plate->getNorth());
+            BOOST_CHECK(copyPlayground[i][j]->getEast() == plate->getEast());
+            BOOST_CHECK(copyPlayground[i][j]->getSouth() == plate->getSouth());
+            BOOST_CHECK(copyPlayground[i][j]->getWest() == plate->getWest());
+            BOOST_CHECK(copyPlayground[i][j]->getTreasure() == plate->getTreasure());
         }
     }
 
-    plateauCopie[2][3]->setTreasure(Treasure::GHOST);  // Seule la copie change
+    copyPlayground[2][3]->setTreasure(Treasure::GHOST);  // Only the copy changes
 
-    BOOST_CHECK(copie.hasTreasureAt(2, 3, Treasure::GHOST));
+    BOOST_CHECK(copy.hasTreasureAt(2, 3, Treasure::GHOST));
     BOOST_CHECK(board.hasTreasureAt(2, 3, Treasure::DRAGON));
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_Save_And_Load)
 {
-    const char* fichier = "test_board_save.json";
+    const char* file = "test_board_save.json";
     Board board;
-    Board charge;
+    Board loaded;
 
-    board.save(fichier);
-    charge.load(fichier);
-    std::remove(fichier);
+    board.save(file);
+    loaded.load(file);
+    std::remove(file);
 
     for (int i = 0; i < 7; ++i) {
         for (int j = 0; j < 7; ++j) {
-            const auto& attendue = board.getPlayground()[i][j];
-            const auto& tuile = charge.getPlayground()[i][j];
+            const auto& expected = board.getPlayground()[i][j];
+            const auto& plate = loaded.getPlayground()[i][j];
 
-            BOOST_REQUIRE(tuile != nullptr);
-            BOOST_CHECK(tuile->getNorth() == attendue->getNorth());
-            BOOST_CHECK(tuile->getEast() == attendue->getEast());
-            BOOST_CHECK(tuile->getSouth() == attendue->getSouth());
-            BOOST_CHECK(tuile->getWest() == attendue->getWest());
+            BOOST_REQUIRE(plate != nullptr);
+            BOOST_CHECK(plate->getNorth() == expected->getNorth());
+            BOOST_CHECK(plate->getEast() == expected->getEast());
+            BOOST_CHECK(plate->getSouth() == expected->getSouth());
+            BOOST_CHECK(plate->getWest() == expected->getWest());
         }
     }
 
-    const Plate libreAttendue = board.getMasterplate();
-    const Plate tuileLibre = charge.getMasterplate();
+    const Plate expectedSpare = board.getMasterplate();
+    const Plate sparePlate = loaded.getMasterplate();
 
-    BOOST_CHECK(tuileLibre.getNorth() == libreAttendue.getNorth());
-    BOOST_CHECK(tuileLibre.getEast() == libreAttendue.getEast());
-    BOOST_CHECK(tuileLibre.getSouth() == libreAttendue.getSouth());
-    BOOST_CHECK(tuileLibre.getWest() == libreAttendue.getWest());
+    BOOST_CHECK(sparePlate.getNorth() == expectedSpare.getNorth());
+    BOOST_CHECK(sparePlate.getEast() == expectedSpare.getEast());
+    BOOST_CHECK(sparePlate.getSouth() == expectedSpare.getSouth());
+    BOOST_CHECK(sparePlate.getWest() == expectedSpare.getWest());
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_SearchPath_Follows_Openings)
 {
     Board board;
-    auto& plateau = board.getPlayground();
+    auto& playground = board.getPlayground();
 
-    for (auto& ligne : plateau) {
-        for (auto& tuile : ligne) {
-            tuile.reset();
+    for (auto& row : playground) {
+        for (auto& plate : row) {
+            plate.reset();
         }
     }
 
-    // Ouvertures : nord, est, sud, ouest
-    plateau[3][2] = std::make_unique<Plate>(false, true, false, false);
-    plateau[3][3] = std::make_unique<Plate>(false, true, true, true);
-    plateau[4][3] = std::make_unique<Plate>(true, false, false, false);
-    plateau[3][4] = std::make_unique<Plate>(true, false, true, false);  // Fermée à l'ouest
+    // Openings: north, east, south, west
+    playground[3][2] = std::make_unique<Plate>(false, true, false, false);
+    playground[3][3] = std::make_unique<Plate>(false, true, true, true);
+    playground[4][3] = std::make_unique<Plate>(true, false, false, false);
+    playground[3][4] = std::make_unique<Plate>(true, false, true, false);  // Closed to the west
 
-    const auto chemin = board.searchPath(3, 2);
+    const auto path = board.searchPath(3, 2);
 
-    BOOST_REQUIRE(chemin.size() == 3);
-    BOOST_CHECK((chemin[0] == std::array<int, 2>{3, 2}));
-    BOOST_CHECK((chemin[1] == std::array<int, 2>{3, 3}));
-    BOOST_CHECK((chemin[2] == std::array<int, 2>{4, 3}));
+    BOOST_REQUIRE(path.size() == 3);
+    BOOST_CHECK((path[0] == std::array<int, 2>{3, 2}));
+    BOOST_CHECK((path[1] == std::array<int, 2>{3, 3}));
+    BOOST_CHECK((path[2] == std::array<int, 2>{4, 3}));
 
-    BOOST_CHECK(board.searchPath(3, 4).size() == 1);  // Tuile isolée
+    BOOST_CHECK(board.searchPath(3, 4).size() == 1);  // Isolated plate
 }
 
 
 BOOST_AUTO_TEST_CASE(Test_Board_Fixed_Plates_Orientation)
 {
     Board board;
-    const auto& plateau = board.getPlayground();
+    const auto& playground = board.getPlayground();
 
-    auto verifier = [&plateau](int i, int j, bool nord, bool est, bool sud, bool ouest) {
-        const auto& tuile = plateau[i][j];
+    auto checkPlate = [&playground](int i, int j, bool north, bool east, bool south, bool west) {
+        const auto& plate = playground[i][j];
         BOOST_CHECK_MESSAGE(
-            tuile->getNorth() == nord && tuile->getEast() == est &&
-            tuile->getSouth() == sud && tuile->getWest() == ouest,
+            plate->getNorth() == north && plate->getEast() == east &&
+            plate->getSouth() == south && plate->getWest() == west,
             "Mauvaise orientation en (" << i << ", " << j << ")"
         );
     };
 
-    // Coins : ouverts vers l'intérieur du plateau
-    verifier(0, 0, false, true, true, false);
-    verifier(0, 6, false, false, true, true);
-    verifier(6, 0, true, true, false, false);
-    verifier(6, 6, true, false, false, true);
+    // Corners: open towards the inside of the board
+    checkPlate(0, 0, false, true, true, false);
+    checkPlate(0, 6, false, false, true, true);
+    checkPlate(6, 0, true, true, false, false);
+    checkPlate(6, 6, true, false, false, true);
 
-    // Bords : fermés vers l'extérieur du plateau
+    // Edges: closed towards the outside of the board
     for (int k : {2, 4}) {
-        verifier(0, k, false, true, true, true);
-        verifier(6, k, true, true, false, true);
-        verifier(k, 0, true, true, true, false);
-        verifier(k, 6, true, false, true, true);
+        checkPlate(0, k, false, true, true, true);
+        checkPlate(6, k, true, true, false, true);
+        checkPlate(k, 0, true, true, true, false);
+        checkPlate(k, 6, true, false, true, true);
     }
 
-    // Centre : une orientation différente pour chaque tuile
-    verifier(2, 2, true, true, true, false);
-    verifier(2, 4, false, true, true, true);
-    verifier(4, 2, true, true, false, true);
-    verifier(4, 4, true, false, true, true);
+    // Center: a different orientation for each plate
+    checkPlate(2, 2, true, true, true, false);
+    checkPlate(2, 4, false, true, true, true);
+    checkPlate(4, 2, true, true, false, true);
+    checkPlate(4, 4, true, false, true, true);
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_Load_Missing_File)
 {
     Board board;
-    auto& plateau = board.getPlayground();
+    auto& playground = board.getPlayground();
 
-    plateau[6][1]->setTreasure(Treasure::GHOST);
-    BOOST_REQUIRE(board.insertPlate(0, 1));  // Le fantôme est sur la tuile libre
+    playground[6][1]->setTreasure(Treasure::GHOST);
+    BOOST_REQUIRE(board.insertPlate(0, 1));  // The ghost is on the spare plate
 
-    const Plate* avant[7][7];
+    const Plate* before[7][7];
     for (int i = 0; i < 7; ++i) {
         for (int j = 0; j < 7; ++j) {
-            avant[i][j] = plateau[i][j].get();
+            before[i][j] = playground[i][j].get();
         }
     }
 
@@ -375,7 +375,7 @@ BOOST_AUTO_TEST_CASE(Test_Board_Load_Missing_File)
 
     for (int i = 0; i < 7; ++i) {
         for (int j = 0; j < 7; ++j) {
-            BOOST_CHECK(plateau[i][j].get() == avant[i][j]);
+            BOOST_CHECK(playground[i][j].get() == before[i][j]);
         }
     }
     BOOST_CHECK(board.getMasterplate().hasTreasure(Treasure::GHOST));
@@ -384,70 +384,70 @@ BOOST_AUTO_TEST_CASE(Test_Board_Load_Missing_File)
 BOOST_AUTO_TEST_CASE(Test_Board_Display_Masterplate)
 {
     Board board;
-    auto& plateau = board.getPlayground();
+    auto& playground = board.getPlayground();
 
-    plateau[6][1] = std::make_unique<L>();
-    BOOST_REQUIRE(board.insertPlate(0, 1));  // La tuile L devient la tuile libre
+    playground[6][1] = std::make_unique<L>();
+    BOOST_REQUIRE(board.insertPlate(0, 1));  // The L plate becomes the spare plate
 
-    std::ostringstream sortie;
-    auto* ancien = std::cout.rdbuf(sortie.rdbuf());
+    std::ostringstream output;
+    auto* previous = std::cout.rdbuf(output.rdbuf());
     board.displayMasterplate();
-    std::cout.rdbuf(ancien);
+    std::cout.rdbuf(previous);
 
-    BOOST_CHECK(sortie.str() == "└");
+    BOOST_CHECK(output.str() == "└");
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_Display)
 {
     Board board;
-    auto& plateau = board.getPlayground();
+    auto& playground = board.getPlayground();
 
-    for (auto& ligne : plateau) {
-        for (auto& tuile : ligne) {
-            tuile.reset();
+    for (auto& row : playground) {
+        for (auto& plate : row) {
+            plate.reset();
         }
     }
-    plateau[0][0] = std::make_unique<L>();  // Joueur
-    plateau[0][1] = std::make_unique<L>();  // Case atteignable
-    plateau[0][2] = std::make_unique<L>();  // Objectif
-    plateau[0][2]->setTreasure(Treasure::BAT);
+    playground[0][0] = std::make_unique<L>();  // Player
+    playground[0][1] = std::make_unique<L>();  // Reachable plate
+    playground[0][2] = std::make_unique<L>();  // Objective
+    playground[0][2]->setTreasure(Treasure::BAT);
 
-    std::ostringstream sortie;
-    auto* ancien = std::cout.rdbuf(sortie.rdbuf());
+    std::ostringstream output;
+    auto* previous = std::cout.rdbuf(output.rdbuf());
     board.display({{0, 0}, {0, 1}}, {{0, 0}}, Treasure::BAT);
-    std::cout.rdbuf(ancien);
-    const std::string texte = sortie.str();
+    std::cout.rdbuf(previous);
+    const std::string text = output.str();
 
-    BOOST_CHECK(texte.find("\033[1;37;42m└") != std::string::npos);    // Joueur
-    BOOST_CHECK(texte.find("\033[1;33m└") != std::string::npos);       // Case atteignable
-    BOOST_CHECK(texte.find("\033[1;30;105m└") != std::string::npos);   // Objectif
-    BOOST_CHECK(texte.find("\033[1;30;105m01") != std::string::npos);  // Numéro du trésor
-    BOOST_CHECK(texte.find("\033[0m?") != std::string::npos);          // Tuile manquante
+    BOOST_CHECK(text.find("\033[1;37;42m└") != std::string::npos);    // Player
+    BOOST_CHECK(text.find("\033[1;33m└") != std::string::npos);       // Reachable plate
+    BOOST_CHECK(text.find("\033[1;30;105m└") != std::string::npos);   // Objective
+    BOOST_CHECK(text.find("\033[1;30;105m01") != std::string::npos);  // Treasure number
+    BOOST_CHECK(text.find("\033[0m?") != std::string::npos);          // Missing plate
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_Save_Default_Filename)
 {
     namespace fs = std::filesystem;
-    const fs::path ancien = fs::current_path();
-    const fs::path dossier = fs::temp_directory_path() / "test_board_save_default";
+    const fs::path previous = fs::current_path();
+    const fs::path directory = fs::temp_directory_path() / "test_board_save_default";
     Board board;
 
-    // Dossier temporaire vide, pour ne pas toucher aux vraies sauvegardes
-    fs::remove_all(dossier);
-    fs::create_directory(dossier);
-    fs::current_path(dossier);
+    // Empty temporary directory, so that real saves are not touched
+    fs::remove_all(directory);
+    fs::create_directory(directory);
+    fs::current_path(directory);
     board.save("");
-    fs::current_path(ancien);
+    fs::current_path(previous);
 
-    int nbFichiers = 0;
-    for (const auto& fichier : fs::directory_iterator(dossier)) {
-        BOOST_CHECK(fichier.path().filename().string().rfind("SavedGame_", 0) == 0);
-        BOOST_CHECK(fichier.path().extension() == ".json");
-        ++nbFichiers;
+    int fileCount = 0;
+    for (const auto& file : fs::directory_iterator(directory)) {
+        BOOST_CHECK(file.path().filename().string().rfind("SavedGame_", 0) == 0);
+        BOOST_CHECK(file.path().extension() == ".json");
+        ++fileCount;
     }
-    fs::remove_all(dossier);
+    fs::remove_all(directory);
 
-    BOOST_CHECK(nbFichiers == 1);
+    BOOST_CHECK(fileCount == 1);
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_Save_Invalid_Path)
@@ -461,65 +461,65 @@ BOOST_AUTO_TEST_CASE(Test_Board_Save_Invalid_Path)
 
 BOOST_AUTO_TEST_CASE(Test_Board_Load_Invalid_Json)
 {
-    const char* fichier = "test_board_invalide.json";
+    const char* file = "test_board_invalide.json";
     Board board;
-    const Plate* avant = board.getPlayground()[3][3].get();
+    const Plate* before = board.getPlayground()[3][3].get();
 
-    std::ofstream(fichier) << "{ ceci n'est pas du JSON";
-    board.load(fichier);
-    std::remove(fichier);
+    std::ofstream(file) << "{ ceci n'est pas du JSON";
+    board.load(file);
+    std::remove(file);
 
-    BOOST_CHECK(board.getPlayground()[3][3].get() == avant);
+    BOOST_CHECK(board.getPlayground()[3][3].get() == before);
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_Load_Missing_Plates)
 {
-    const char* fichier = "test_board_incomplet.json";
+    const char* file = "test_board_incomplet.json";
     Board board;
-    auto& plateau = board.getPlayground();
+    auto& playground = board.getPlayground();
 
-    // (0, 0) n'a aucune ouverture, les autres tuiles et la tuile libre manquent
-    std::ofstream(fichier) << R"({"playground": [[{"north": false, "east": false,
+    // (0, 0) has no opening, the other plates and the spare plate are missing
+    std::ofstream(file) << R"({"playground": [[{"north": false, "east": false,
                                                    "south": false, "west": false}]]})";
-    board.load(fichier);
-    std::remove(fichier);
+    board.load(file);
+    std::remove(file);
 
     for (int i = 0; i < 7; ++i) {
         for (int j = 0; j < 7; ++j) {
-            BOOST_CHECK(plateau[i][j] == nullptr);
+            BOOST_CHECK(playground[i][j] == nullptr);
         }
     }
 
-    // La tuile insérée est la tuile libre : elle doit être vide aussi
-    plateau[0][1] = std::make_unique<L>();
+    // The inserted plate is the spare plate: it must be empty too
+    playground[0][1] = std::make_unique<L>();
     BOOST_REQUIRE(board.insertPlate(0, 1));
-    BOOST_CHECK(plateau[0][1] == nullptr);
+    BOOST_CHECK(playground[0][1] == nullptr);
 }
 
 BOOST_AUTO_TEST_CASE(Test_Board_Masterplate_Can_Be_Any_Type)
 {
-    bool vuI = false;
-    bool vuT = false;
-    bool vuL = false;
+    bool seenI = false;
+    bool seenT = false;
+    bool seenL = false;
 
-    // La tuile libre est aléatoire et rarement un T : on crée des plateaux
-    // jusqu'à avoir vu les trois types.
-    for (int essai = 0; essai < 100000 && !(vuI && vuT && vuL); ++essai) {
+    // The spare plate is random and rarely a T: boards are created
+    // until all three types have been seen.
+    for (int attempt = 0; attempt < 100000 && !(seenI && seenT && seenL); ++attempt) {
         Board board;
-        const Plate tuile = board.getMasterplate();
-        const int ouvertures = tuile.getNorth() + tuile.getEast() +
-                               tuile.getSouth() + tuile.getWest();
+        const Plate plate = board.getMasterplate();
+        const int openings = plate.getNorth() + plate.getEast() +
+                               plate.getSouth() + plate.getWest();
 
-        if (ouvertures == 3) {
-            vuT = true;
-        } else if (tuile.getNorth() == tuile.getSouth()) {
-            vuI = true;
+        if (openings == 3) {
+            seenT = true;
+        } else if (plate.getNorth() == plate.getSouth()) {
+            seenI = true;
         } else {
-            vuL = true;
+            seenL = true;
         }
     }
 
-    BOOST_CHECK(vuI);
-    BOOST_CHECK(vuT);
-    BOOST_CHECK(vuL);
+    BOOST_CHECK(seenI);
+    BOOST_CHECK(seenT);
+    BOOST_CHECK(seenL);
 }
