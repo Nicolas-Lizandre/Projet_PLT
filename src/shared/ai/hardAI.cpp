@@ -47,7 +47,7 @@ vector<ai::hardAI::Node> ai::hardAI::generateNodes(Node &node) {
     auto treasure_index = player->getTreasureIndex();
     auto treasure_list = player->getTreasureList();
 
-    for (auto potentialinsert : state.getBoard().legal_inserts) {
+    for (auto potentialinsert : state.getAuthorizedInserts()) {
         for (int rotation = 0; rotation < 4; rotation++) {
             State temp(*node.state);
             for (int i = 0; i < rotation; i++) {
@@ -117,12 +117,6 @@ std::array<int, 2> ai::hardAI::chooseInsert(State &state) {
         if (candidates.empty()) {
             break;
         }
-        auto treasureIt = std::find_if(candidates.begin(),candidates.end(),[](const Node& n) {return n.score == -1;});
-        if (treasureIt != candidates.end()) {
-            bestMovement = treasureIt->firstAction.destination;
-            return {treasureIt->firstAction.row,treasureIt->firstAction.col};
-        }
-
         std::sort(candidates.begin(),candidates.end(),[](const Node& a, const Node& b) {
                 return a.score < b.score;
             }

@@ -1491,7 +1491,7 @@
         <dia:point val="-12.3101,-8.49467"/>
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="-12.3601,-8.54467;16.3449,10.1553"/>
+        <dia:rectangle val="-12.3601,-8.54467;16.3449,12.5553"/>
       </dia:attribute>
       <dia:attribute name="elem_corner">
         <dia:point val="-12.3101,-8.49467"/>
@@ -1500,7 +1500,7 @@
         <dia:real val="28.605"/>
       </dia:attribute>
       <dia:attribute name="elem_height">
-        <dia:real val="18.600000000000001"/>
+        <dia:real val="21.000000000000004"/>
       </dia:attribute>
       <dia:attribute name="name">
         <dia:string>#State#</dia:string>
@@ -1714,6 +1714,29 @@
           </dia:attribute>
           <dia:attribute name="value">
             <dia:string>#24#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="comment">
+            <dia:string>##</dia:string>
+          </dia:attribute>
+          <dia:attribute name="visibility">
+            <dia:enum val="0"/>
+          </dia:attribute>
+          <dia:attribute name="abstract">
+            <dia:boolean val="false"/>
+          </dia:attribute>
+          <dia:attribute name="class_scope">
+            <dia:boolean val="false"/>
+          </dia:attribute>
+        </dia:composite>
+        <dia:composite type="umlattribute">
+          <dia:attribute name="name">
+            <dia:string>#forbiddenInsert#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="type">
+            <dia:string>#std::array&lt;int, 2&gt;#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="value">
+            <dia:string>#{0,0}#</dia:string>
           </dia:attribute>
           <dia:attribute name="comment">
             <dia:string>##</dia:string>
@@ -2378,6 +2401,36 @@
               </dia:attribute>
             </dia:composite>
           </dia:attribute>
+        </dia:composite>
+        <dia:composite type="umloperation">
+          <dia:attribute name="name">
+            <dia:string>#getAuthorizedInserts#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="stereotype">
+            <dia:string>##</dia:string>
+          </dia:attribute>
+          <dia:attribute name="type">
+            <dia:string>#std::vector&lt;std::array&lt;int, 2&gt;&gt;#</dia:string>
+          </dia:attribute>
+          <dia:attribute name="visibility">
+            <dia:enum val="0"/>
+          </dia:attribute>
+          <dia:attribute name="comment">
+            <dia:string>##</dia:string>
+          </dia:attribute>
+          <dia:attribute name="abstract">
+            <dia:boolean val="false"/>
+          </dia:attribute>
+          <dia:attribute name="inheritance_type">
+            <dia:enum val="2"/>
+          </dia:attribute>
+          <dia:attribute name="query">
+            <dia:boolean val="false"/>
+          </dia:attribute>
+          <dia:attribute name="class_scope">
+            <dia:boolean val="false"/>
+          </dia:attribute>
+          <dia:attribute name="parameters"/>
         </dia:composite>
       </dia:attribute>
       <dia:attribute name="template">
@@ -4188,16 +4241,16 @@
     </dia:object>
     <dia:object type="UML - Dependency" version="1" id="O12">
       <dia:attribute name="obj_pos">
-        <dia:point val="1.9924,10.1556"/>
+        <dia:point val="1.9924,12.5557"/>
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="1.9424,10.1056;4.30522,32.9531"/>
+        <dia:rectangle val="1.9424,12.5057;4.30522,32.9531"/>
       </dia:attribute>
       <dia:attribute name="meta">
         <dia:composite type="dict"/>
       </dia:attribute>
       <dia:attribute name="orth_points">
-        <dia:point val="1.9924,10.1556"/>
+        <dia:point val="1.9924,12.5557"/>
         <dia:point val="1.9924,32.1031"/>
         <dia:point val="3.85522,32.1031"/>
       </dia:attribute>
@@ -4224,7 +4277,7 @@
         <dia:boolean val="true"/>
       </dia:attribute>
       <dia:connections>
-        <dia:connection handle="0" to="O3" connection="48"/>
+        <dia:connection handle="0" to="O3" connection="52"/>
         <dia:connection handle="1" to="O2" connection="16"/>
       </dia:connections>
       <dia:childnode parent="O0"/>
@@ -4473,18 +4526,18 @@
     </dia:object>
     <dia:object type="UML - Dependency" version="1" id="O16">
       <dia:attribute name="obj_pos">
-        <dia:point val="1.9924,10.1053"/>
+        <dia:point val="1.9924,12.5053"/>
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="-23.3924,10.0553;2.0424,21.1505"/>
+        <dia:rectangle val="-23.3924,12.4553;2.0424,21.1505"/>
       </dia:attribute>
       <dia:attribute name="meta">
         <dia:composite type="dict"/>
       </dia:attribute>
       <dia:attribute name="orth_points">
-        <dia:point val="1.9924,10.1053"/>
-        <dia:point val="1.9924,15.2029"/>
-        <dia:point val="-22.9424,15.2029"/>
+        <dia:point val="1.9924,12.5053"/>
+        <dia:point val="1.9924,16.4029"/>
+        <dia:point val="-22.9424,16.4029"/>
         <dia:point val="-22.9424,20.7005"/>
       </dia:attribute>
       <dia:attribute name="orth_orient">
@@ -4518,17 +4571,17 @@
     </dia:object>
     <dia:object type="UML - Dependency" version="1" id="O17">
       <dia:attribute name="obj_pos">
-        <dia:point val="16.3453,0.80533"/>
+        <dia:point val="16.3453,2.00533"/>
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="16.2953,0.75533;34.0785,6.18969"/>
+        <dia:rectangle val="16.2953,1.95533;34.0785,6.18969"/>
       </dia:attribute>
       <dia:attribute name="meta">
         <dia:composite type="dict"/>
       </dia:attribute>
       <dia:attribute name="orth_points">
-        <dia:point val="16.3453,0.80533"/>
-        <dia:point val="24.7869,0.80533"/>
+        <dia:point val="16.3453,2.00533"/>
+        <dia:point val="24.7869,2.00533"/>
         <dia:point val="24.7869,5.73969"/>
         <dia:point val="33.6285,5.73969"/>
       </dia:attribute>
@@ -4556,7 +4609,7 @@
         <dia:boolean val="true"/>
       </dia:attribute>
       <dia:connections>
-        <dia:connection handle="0" to="O3" connection="48"/>
+        <dia:connection handle="0" to="O3" connection="52"/>
         <dia:connection handle="1" to="O1" connection="44"/>
       </dia:connections>
       <dia:childnode parent="O0"/>

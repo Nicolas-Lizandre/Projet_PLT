@@ -43,14 +43,23 @@ bool State::verifyMovementValidity(int i, int j,std::vector<std::array<int, 2>> 
 }
 
 bool State::verifyInsertValidity(int i, int j) {
-    for ( auto& pos : board.legal_inserts) {
-        if (pos[0] == i && pos[1] == j) {
+    for ( auto& insert : board.legal_inserts) {
+        if (insert[0] == i && insert[1] == j && (forbiddenInsert[0] != i || forbiddenInsert[1] != j)) {
             return true;
         }
     }
     return false;
 }
 
+std::vector<std::array<int, 2> > State::getAuthorizedInserts() {
+    std::vector<std::array<int, 2> > authorizedInserts;
+    for ( auto& insert : board.legal_inserts) {
+        if (insert[0]!= forbiddenInsert[0] || insert[1]!= forbiddenInsert[1]) {
+            authorizedInserts.push_back(insert);
+        }
+    }
+    return authorizedInserts;
+}
 
 bool State::applyInsertion(int i, int j) {
     if (!verifyInsertValidity(i,j)) {
@@ -58,6 +67,18 @@ bool State::applyInsertion(int i, int j) {
     }
     // Insert the plate before moving the players
     board.insertPlate(i, j);
+    switch(i) {
+        case FIRST_LINE:
+            forbiddenInsert={LAST_LINE,j};
+        case LAST_LINE:
+            forbiddenInsert={FIRST_LINE,j};
+    }
+    switch (j) {
+        case FIRST_COLUMN:
+            forbiddenInsert={i,LAST_COLUMN};
+        case LAST_COLUMN:
+            forbiddenInsert={i,FIRST_COLUMN};
+    }
     movePlayers(i, j);
     return true;
 }
@@ -106,7 +127,7 @@ bool State::obtainTreasure(int playerIndex) {
 
 
 State::State(State& other)
-    : mutex(other.mutex), board(other.board), players(other.players),currentPlayer(other.currentPlayer)
+    : mutex(other.mutex), board(other.board), players(other.players),currentPlayer(other.currentPlayer),forbiddenInsert(other.forbiddenInsert)
 {
     for (int i = 0; i < static_cast<int>(players.size()); i++) {
         if (other.players[i]) {

@@ -22,7 +22,7 @@ std::array<int, 2> ai::heuristicAI::chooseInsert(State &state) {
     auto player = state.getPlayers()[state.getCurrentPlayer()];
     auto treasure_index = player->getTreasureIndex();
     auto treasure_list = player->getTreasureList();
-    for ( array<int, 2> potentialinsert : state.getBoard().legal_inserts) {
+    for ( array<int, 2> potentialinsert : state.getAuthorizedInserts()) {
         for (int i=0; i<4; i++) {
             State tempstate = state;
             for (int j = 0; j < i; j++) {
