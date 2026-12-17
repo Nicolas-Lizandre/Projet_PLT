@@ -20,17 +20,22 @@ ai::harderAI::harderAI() {
 }
 
 int ai::harderAI::evaluatePlayersReach(State &state) {
-    auto players= state.getPlayers();
-    auto player_number = players.size();
+    auto players = state.getPlayers();
     auto board = state.getBoard();
-    int reachable_positions =0;
-    for (auto player: players) {
-        if (player != state.getPlayers()[state.getCurrentPlayer()]) {
-            auto position = player->getPosition();
-            reachable_positions += board.searchPath(position[0],position[1]).size();
+    double reachablePositions = 0;
+    int opponents = 0;
+    for (int i = 0; i < players.size(); i++) {
+        if (i == state.getCurrentPlayer()) {
+            continue;
         }
+        auto position = players[i]->getPosition();
+        reachablePositions += board.searchPath(position[0], position[1]).size();
+        opponents++;
     }
-    return reachable_positions/(2*(player_number-1));
+    if (opponents == 0) {
+        return 0;
+    }
+    return reachablePositions / opponents;
 }
 
 
@@ -51,8 +56,8 @@ double ai::harderAI::evaluateNode(State &state) {
         return std::numeric_limits<int>::max();
     }
     int distance = abs(position[0] - target[0]) + abs(position[1] - target[1]);
-    int reachable_positions = evaluatePlayersReach(state);
-    return distance+reachable_positions;
+    int opponentsReach = evaluatePlayersReach(state);
+    return distance+0.3*opponentsReach;
 }
 
 vector<ai::harderAI::Node> ai::harderAI::generateNodes(Node &node) {
@@ -61,8 +66,7 @@ vector<ai::harderAI::Node> ai::harderAI::generateNodes(Node &node) {
     auto player = state.getPlayers()[state.getCurrentPlayer()];
     auto treasure_index = player->getTreasureIndex();
     auto treasure_list = player->getTreasureList();
-
-    for (auto potentialinsert : state.getBoard().legal_inserts) {
+    for (auto potentialinsert : state.getAuthorizedInserts()) {
         for (int rotation = 0; rotation < 4; rotation++) {
             State temp(*node.state);
             for (int i = 0; i < rotation; i++) {
@@ -71,16 +75,13 @@ vector<ai::harderAI::Node> ai::harderAI::generateNodes(Node &node) {
             if (!temp.applyInsertion(potentialinsert[0], potentialinsert[1])) {
                 continue;
             }
-
             auto& board = temp.getBoard();
-
             auto player = temp.getPlayers()[temp.getCurrentPlayer()];
             auto pos = player->getPosition();
             auto reachable = board.searchPath(pos[0],pos[1]);
             for (auto destination : reachable) {
                 State nextState = temp;
                 auto nextPlayer = nextState.getPlayers()[nextState.getCurrentPlayer()];
-
                 nextPlayer->move(destination[0],destination[1]);
                 std::array<int, 2> target;
                 if (treasure_index < treasure_list.size()) {
@@ -131,12 +132,6 @@ std::array<int, 2> ai::harderAI::chooseInsert(State &state) {
         if (candidates.empty()) {
             break;
         }
-        auto treasureIt = std::find_if(candidates.begin(),candidates.end(),[](const Node& n) {return n.score == -1;});
-        if (treasureIt != candidates.end()) {
-            bestMovement = treasureIt->firstAction.destination;
-            return {treasureIt->firstAction.row,treasureIt->firstAction.col};
-        }
-
         std::sort(candidates.begin(),candidates.end(),[](const Node& a, const Node& b) {
                 return a.score < b.score;
             }

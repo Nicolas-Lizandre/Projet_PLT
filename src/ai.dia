@@ -1559,16 +1559,16 @@
     </dia:object>
     <dia:object type="UML - Class" version="0" id="O11">
       <dia:attribute name="obj_pos">
-        <dia:point val="46.4937,63.844"/>
+        <dia:point val="13.7514,64.5527"/>
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="46.4437,63.794;123.659,72.894"/>
+        <dia:rectangle val="13.7014,64.5027;91.3014,73.6027"/>
       </dia:attribute>
       <dia:attribute name="elem_corner">
-        <dia:point val="46.4937,63.844"/>
+        <dia:point val="13.7514,64.5527"/>
       </dia:attribute>
       <dia:attribute name="elem_width">
-        <dia:real val="77.114999999999995"/>
+        <dia:real val="77.5"/>
       </dia:attribute>
       <dia:attribute name="elem_height">
         <dia:real val="9"/>
@@ -1709,7 +1709,7 @@
         </dia:composite>
         <dia:composite type="umlattribute">
           <dia:attribute name="name">
-            <dia:string>#Node{ std::shared_ptr&lt;state::State&gt; state; Action firstAction;double score; Node(std::shared_ptr&lt;state::State&gt; s,Action&amp; action,double value ) : state(s),firstAction(action),score(value){}};#</dia:string>
+            <dia:string>#Node{ std::shared_ptr&lt;state::State&gt; state; Action firstAction;double score;  Node(std::shared_ptr&lt;state::State&gt; s,Action&amp; action,double value ) : state(s),firstAction(action),score(value){}};#</dia:string>
           </dia:attribute>
           <dia:attribute name="type">
             <dia:string>#struct#</dia:string>
@@ -2013,16 +2013,16 @@
         <dia:point val="41.2394,33.1899"/>
       </dia:attribute>
       <dia:attribute name="obj_bb">
-        <dia:rectangle val="40.3894,33.1399;85.1012,63.8437"/>
+        <dia:rectangle val="40.3894,33.1399;52.5514,64.5524"/>
       </dia:attribute>
       <dia:attribute name="meta">
         <dia:composite type="dict"/>
       </dia:attribute>
       <dia:attribute name="orth_points">
         <dia:point val="41.2394,33.1899"/>
-        <dia:point val="41.2394,48.8918"/>
-        <dia:point val="85.0512,48.8918"/>
-        <dia:point val="85.0512,63.7937"/>
+        <dia:point val="41.2394,49.2462"/>
+        <dia:point val="52.5014,49.2462"/>
+        <dia:point val="52.5014,64.5024"/>
       </dia:attribute>
       <dia:attribute name="orth_orient">
         <dia:enum val="1"/>
