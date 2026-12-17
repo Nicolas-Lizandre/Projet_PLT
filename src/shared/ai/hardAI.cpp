@@ -25,14 +25,15 @@ double ai::hardAI::evaluateNode(State &state) {
     auto treasure_index = player->getTreasureIndex();
     auto treasure_list = player->getTreasureList();
     auto position = player->getPosition();
+    auto & board= state.getBoard();
     std::array<int, 2> target;
     if (treasure_index < treasure_list.size()) {
-        target = state.getBoard().findTreasure(treasure_list[treasure_index]);
+        target = board.findTreasure(treasure_list[treasure_index]);
     }
     else {
         target = player->getStarting_position();
     }
-    if (target[0] == -1) {
+    if (target[0] == -1) { // treasure not on the playground
         return std::numeric_limits<int>::max();
     }
     int distance = abs(position[0] - target[0]) +abs(position[1] - target[1]);

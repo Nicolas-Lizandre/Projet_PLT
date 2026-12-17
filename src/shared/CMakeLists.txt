@@ -14,6 +14,7 @@ add_library(${lib_shared_target} STATIC ${shared_sources} ${jsoncpp_sources}
         state/Board.cpp
         state/Player.cpp
         ai/AI.cpp
+        ai/harderAI.cpp
 )
 
 add_dependencies(${lib_shared_target} generate-headers)
