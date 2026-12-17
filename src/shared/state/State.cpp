@@ -25,9 +25,6 @@ std::vector<std::shared_ptr<Player>>& State::getPlayers()  {
 }
 
 
-
-
-
 bool State::verifyMovementValidity(int i, int j,std::vector<std::array<int, 2>> legal_moves ) {
     for ( auto& pos : legal_moves) {
         if (pos[0] == i && pos[1] == j) {
@@ -37,8 +34,18 @@ bool State::verifyMovementValidity(int i, int j,std::vector<std::array<int, 2>> 
     return false;
 }
 
+bool State::verifyInsertValidity(int i, int j) {
+    for ( auto& pos : board.legal_inserts) {
+        if (pos[0] == i && pos[1] == j) {
+            return true;
+        }
+    }
+    return false;
+}
+
+
 bool State::applyInsertion(int i, int j) {
-    if (!board.verifyInsertValidity(i,j)) {
+    if (!verifyInsertValidity(i,j)) {
         return false;
     }
     // Insert the plate before moving the players

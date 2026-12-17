@@ -35,15 +35,6 @@ Board::Board(): playground{}, masterplate{} {
 }
 
 
-bool Board::verifyInsertValidity(int i, int j) {
-    for ( auto& pos : legal_inserts) {
-        if (pos[0] == i && pos[1] == j) {
-            return true;
-        }
-    }
-    return false;
-}
-
 bool Board::insertPlate(int i, int j) {
     auto tempPlate = std::move(masterplate);
     switch (i) {
