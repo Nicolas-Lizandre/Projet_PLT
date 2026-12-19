@@ -16,13 +16,15 @@
 #include "state/Player.h"
 #include "ai/easyAI.h"
 #include "ai/hardAI.h"
+#include "ai/harderAI.h"
+#include "engine/rotateMasterplateCOMMAND.h"
 
 using namespace std;
 using namespace state;
 using namespace ai;
 
 
-enum Player_Level {HUMAN, EASY, NORMAL, HARD};
+enum Player_Level {HUMAN, EASY, NORMAL, HARD,HARDER};
 #define NUMBER_OF_TYPES_OF_TREASURES 25 //State::NUMBER_OF_TREASURES + 1
 
 client::Game::Game() : state(State(mutex)) {
@@ -52,6 +54,9 @@ void client::Game::run() {
         }
         else if (type==HARD) {
             ai_list.push_back(std::make_unique<hardAI>());
+        }
+        else if (type==HARDER) {
+            ai_list.push_back(std::make_unique<harderAI>());
         }
     }
     std::vector<std::shared_ptr<Player>> & players = state.getPlayers();
@@ -93,13 +98,11 @@ void client::Game::run() {
     while (true) {
         cout << "Player" << PlayerTurn << "'s turn" << endl;
 
-        Treasure currentTreasure =
-            players[PlayerTurn]->getCurrentTreasure();
+        Treasure currentTreasure = players[PlayerTurn]->getCurrentTreasure();
 
         board.display({}, getPositions(), currentTreasure);
 
-        cout << "Tresors obtenus : "
-             << obtainedTreasures[PlayerTurn] << "/12" << endl;
+        cout << "Tresors obtenus : " << obtainedTreasures[PlayerTurn] << "/12" << endl;
 
         if (currentTreasure != NONE) {
             cout << "Objectif : \033[1;35m"
@@ -148,18 +151,14 @@ void client::Game::run() {
         }
 
         // Read the position after the insertion
-        std::array<int,2> position =
-            players[PlayerTurn]->getPosition();
-
-        vector<array<int, 2>> atteignables =
-            board.searchPath(position[0], position[1]);
-
-        board.display(atteignables, getPositions(), currentTreasure);
+        std::array<int,2> position = players[PlayerTurn]->getPosition();
+        vector<array<int, 2>> reachable = board.searchPath(position[0], position[1]);
+        board.display(reachable, getPositions(), currentTreasure);
 
         cout << "Cases atteignables depuis   "
              << position[0] << position[1] << endl;
 
-        for (const auto &c : atteignables) {
+        for (const auto &c : reachable) {
             cout << "(" << c[0] << "," << c[1] << ") ";
             cout << "\n";
         }
@@ -184,7 +183,7 @@ void client::Game::run() {
             mov = ai_list[PlayerTurn]->chooseMovement(state);
         }
 
-        if (state.verifyMovementValidity(mov[0], mov[1], atteignables)) {
+        if (state.verifyMovementValidity(mov[0], mov[1], reachable)) {
             players[PlayerTurn]->move(mov[0], mov[1]);
 
             // Validate the active player's objective
@@ -248,7 +247,7 @@ void client::Game::runWithEngine() {
         vector<array<int,2>> positions;
 
         for (auto &player : players) {
-            positions.push_back(player->getPosition());
+            positions.push_back(player->getPosition()); //corr getPosition
         }
 
         return positions;
@@ -286,7 +285,6 @@ void client::Game::runWithEngine() {
         while(state.getPhase() == INSERT_PIECE) {
             //cin must be done there XX
 
-            auto &board = state.getBoard();
             bool temp = true;
             string s;
             array<int, 2> mov;
@@ -297,7 +295,7 @@ void client::Game::runWithEngine() {
                 cin >> s;
 
                 if (s == "y") {
-                    board.turnMasterplate();
+                    engine::rotateMasterplateCOMMAND(state).exec();
                 } else if (s == "n") {
                     temp = false;
                 }
@@ -317,8 +315,7 @@ void client::Game::runWithEngine() {
             engine::InsertPlateCOMMAND(mov[0],mov[1],state).exec();
         }
 
-        //atteignables calculus (should be inside chooseMovement) but keep it for text - atteignables to rename to reacheable
-        vector<array<int, 2>> reachable = board.searchPath(player.getPosition()[0], player.getPosition()[1]);
+        vector<array<int, 2>> reachable = state.getBoard().searchPath(player.getPosition()[0], player.getPosition()[1]);
         board.display(reachable, getPositions(), currentTreasure);
         cout << "Cases atteignables depuis   "<< player.getPosition()[0] << player.getPosition()[1] << endl;
         for (const auto &c : reachable) {

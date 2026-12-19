@@ -50,6 +50,31 @@ BOOST_AUTO_TEST_CASE(Test_State_VerifyMovementValidity)
     BOOST_CHECK(!state.verifyMovementValidity(0, 0, {}));            
 }
 
+BOOST_AUTO_TEST_CASE(Test_State_Verify_Valid_Insertion)
+{
+    std::mutex mutex;
+    State state(mutex);
+
+    for (int i = 1; i <= 5; i += 2) {
+        BOOST_CHECK(state.verifyInsertValidity(0, i));  // Bord du haut
+        BOOST_CHECK(state.verifyInsertValidity(i, 0));  // Bord de gauche
+        BOOST_CHECK(state.verifyInsertValidity(6, i));  // Bord du bas
+        BOOST_CHECK(state.verifyInsertValidity(i, 6));  // Bord de droite
+    }
+}
+
+BOOST_AUTO_TEST_CASE(Test_State_Verify_Invalid_Insertion)
+{
+    std::mutex mutex;
+    State state(mutex);
+
+    BOOST_CHECK(!state.verifyInsertValidity(0, 0));   // Coin
+    BOOST_CHECK(!state.verifyInsertValidity(0, 2));   // Indice pair sur le bord du haut
+    BOOST_CHECK(!state.verifyInsertValidity(3, 3));   // Centre du plateau
+    BOOST_CHECK(!state.verifyInsertValidity(-1, 3));  // Ligne hors de la grille
+    BOOST_CHECK(!state.verifyInsertValidity(3, 7));   // Colonne hors de la grille
+}
+
 BOOST_AUTO_TEST_CASE(Test_State_ApplyInsertion_Moves_Column)
 {
     std::mutex mutex;

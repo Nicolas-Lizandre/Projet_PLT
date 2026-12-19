@@ -102,31 +102,6 @@ BOOST_AUTO_TEST_CASE(Test_Board_Insert_From_Right)
     BOOST_CHECK(board.getMasterplate().hasTreasure(Treasure::GHOST));
 }
 
-BOOST_AUTO_TEST_CASE(Test_Board_Verify_Valid_Insertion)
-{
-    Board board;
-
-    for (int i = 1; i <= 5; i += 2) {
-        BOOST_CHECK(board.verifyInsertValidity(0, i));  // Top edge
-        BOOST_CHECK(board.verifyInsertValidity(i, 0));  // Left edge
-        BOOST_CHECK(board.verifyInsertValidity(6, i));  // Bottom edge
-        BOOST_CHECK(board.verifyInsertValidity(i, 6));  // Right edge
-    }
-}
-
-BOOST_AUTO_TEST_CASE(Test_Board_Verify_Invalid_Insertion)
-{
-    Board board;
-
-    BOOST_CHECK(!board.verifyInsertValidity(0, 0));   // Corner
-    BOOST_CHECK(!board.verifyInsertValidity(0, 2));   // Even index on the top edge
-    BOOST_CHECK(!board.verifyInsertValidity(3, 3));   // Center of the board
-    BOOST_CHECK(!board.verifyInsertValidity(-1, 3));  // Row outside the grid
-    BOOST_CHECK(!board.verifyInsertValidity(3, 7));   // Column outside the grid
-}
-
-
-
 BOOST_AUTO_TEST_CASE(Test_Board_Turn_MasterPlate)
 {
     Board board;

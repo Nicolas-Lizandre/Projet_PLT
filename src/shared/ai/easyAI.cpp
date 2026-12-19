@@ -26,10 +26,11 @@ std::array<int, 2> ai::easyAI::chooseInsert(State &state) {
     for (int i = 0; i < rotation; i++) {
         board.turnMasterplate();
     }
-    std::uniform_int_distribution<int> distribution(0,11);
+    auto authorizedInserts = state.getAuthorizedInserts();
+    std::uniform_int_distribution<int> distribution(0,authorizedInserts.size()-1);
     insertnumber = distribution(generator);
-    insert[0] = board.legal_inserts[insertnumber][0];
-    insert[1] = board.legal_inserts[insertnumber][1];
+    insert[0] = authorizedInserts[insertnumber][0];
+    insert[1] = authorizedInserts[insertnumber][1];
     return insert;
 }
 
